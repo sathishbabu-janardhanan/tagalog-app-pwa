@@ -86,6 +86,12 @@
   }
   .app-tool.primary{background:var(--yellow);}
   .app-tool:active{transform:translateY(1px);}
+  .settings-panel{font-size:12px;color:var(--ink-soft);}
+  .settings-panel summary{cursor:pointer;font-weight:700;color:var(--ink);}
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .settings-grid label{display:flex;flex-direction:column;gap:4px;}
+  .settings-grid select{border:1.5px solid var(--ink);border-radius:8px;padding:6px;background:var(--paper-2);font:inherit;color:var(--ink);}
+  .settings-check{grid-column:1 / -1;flex-direction:row !important;align-items:center;}
 
   /* ---- stat chips ---- */
   .stat-row{display:flex;gap:10px;margin:16px 0 18px;}
@@ -122,6 +128,11 @@
   .search-hit .tl{font-weight:700;font-size:14.5px;}
   .search-hit .ph{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);}
   .search-hit .en{font-size:12.5px;color:var(--ink-soft);}
+  .search-hit .favorite-btn,.board-favorite{
+    flex-shrink:0;border:1.5px solid var(--ink);background:var(--paper-2);
+    border-radius:50%;width:32px;height:32px;font-size:16px;
+  }
+  .search-hit .favorite-btn.active,.board-favorite.active{background:var(--yellow);}
   .speak-btn{
     flex-shrink:0;width:34px;height:34px;border-radius:50%;
     border:1.5px solid var(--ink);background:var(--yellow);
@@ -135,6 +146,9 @@
     text-transform:uppercase;color:var(--ink-soft);font-weight:600;
     margin:22px 0 10px;
   }
+  .filter-row{display:flex;gap:8px;overflow-x:auto;margin:-8px 0 18px;padding:2px 0 4px;}
+  .filter-btn{white-space:nowrap;border:1.5px solid var(--ink);border-radius:18px;padding:7px 11px;background:var(--paper-2);font-size:11.5px;font-weight:700;}
+  .filter-btn.active{background:var(--yellow);}
 
   /* ---- category grid ---- */
   .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
@@ -223,6 +237,7 @@
     width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);
     background:var(--paper-2);display:flex;align-items:center;justify-content:center;font-size:15px;
   }
+  .board-favorite{position:absolute;bottom:12px;right:14px;}
 
   .card-actions{display:flex;gap:10px;margin-bottom:14px;}
   .action-btn{
@@ -338,6 +353,7 @@
   .tr-panel .txt.placeholder{color:var(--ink-soft);font-weight:500;font-size:14px;font-family:var(--font-body);font-style:italic;}
   .tr-panel .speak-row{display:flex;justify-content:flex-end;margin-top:8px;}
   .tr-status{text-align:center;font-size:12.5px;color:var(--red);font-weight:600;margin:-4px 0 14px;min-height:16px;}
+  .retry-btn{border:0;background:none;color:var(--teal);font:inherit;text-decoration:underline;padding:0 2px;}
   .tr-type-row{display:flex;gap:8px;margin-bottom:22px;}
   .tr-type-row input{
     flex:1;border:2px solid var(--ink);border-radius:10px;padding:11px 12px;font-size:14px;background:var(--paper-2);
@@ -480,9 +496,17 @@
 
   /* ================= STATE / STORAGE ================= */
   var STORAGE_KEY = 'tagalog-daily-progress-v1';
-  var hasStorage = !!(window.storage && window.storage.get && window.storage.set);
+  var remoteStorage = !!(window.storage && window.storage.get && window.storage.set);
+  var localStorageAvailable = false;
+  try{
+    localStorage.setItem('__tagalog_test__','1');
+    localStorage.removeItem('__tagalog_test__');
+    localStorageAvailable = true;
+  }catch(e){}
+  var hasStorage = remoteStorage || localStorageAvailable;
   var deferredInstallPrompt = null;
   var serviceWorkerRegistration = null;
+  var updateAvailable = false;
   var isAppleDevice = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -490,17 +514,39 @@
     return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   }
 
+  function saveStored(key, value){
+    if(remoteStorage){
+      try{ window.storage.set(key, value, false); return; }catch(e){}
+    }
+    if(localStorageAvailable){ try{ localStorage.setItem(key, value); }catch(e){} }
+  }
+
+  function loadStored(key, cb){
+    if(remoteStorage){
+      window.storage.get(key, false).then(function(res){ cb(res && res.value ? res.value : null); }).catch(function(){ cb(null); });
+      return;
+    }
+    cb(localStorageAvailable ? localStorage.getItem(key) : null);
+  }
+
   function renderAppTools(){
     var installLabel = deferredInstallPrompt ? 'Install app · I-install' :
       (isAppleDevice && !isStandalone() ? 'Add to Home Screen · Idagdag' : 'Install / update · I-install / update');
     return '<div class="app-tools">' +
       (!isStandalone() ? '<button class="app-tool primary" data-action="install-app">⬇ '+installLabel+'</button>' : '') +
-      '<button class="app-tool" data-action="update-app">↻ Update app · I-update</button>' +
+      '<button class="app-tool" data-action="update-app">↻ '+(updateAvailable?'Update ready · Handa na':'Update app · I-update')+'</button>' +
+      '<details class="settings-panel"><summary>⚙ Settings · Mga setting</summary>' +
+        '<div class="settings-grid">' +
+          '<label>Speech speed · Bilis<select id="speech-rate"><option value="0.75" '+(state.settings.speechRate===0.75?'selected':'')+'>Slow · Mabagal</option><option value="0.9" '+(state.settings.speechRate===0.9?'selected':'')+'>Normal</option><option value="1.05" '+(state.settings.speechRate===1.05?'selected':'')+'>Fast · Mabilis</option></select></label>' +
+          '<label class="settings-check"><input type="checkbox" id="auto-speak" '+(state.settings.autoSpeak?'checked':'')+'> Auto-play cards · Awtomatikong bigkas</label>' +
+        '</div>' +
+      '</details>' +
     '</div>';
   }
 
   var progress = {
     learned: {},          // id -> true
+    favorites: {},        // id -> true
     streak: {count:0, last:null},
     quiz: {attempts:0, best:0, lastScorePct:0}
   };
@@ -512,23 +558,23 @@
 
   function saveProgress(){
     if(!hasStorage) return;
-    try{ window.storage.set(STORAGE_KEY, JSON.stringify(progress), false); }
-    catch(e){ /* silent */ }
+    saveStored(STORAGE_KEY, JSON.stringify(progress));
   }
 
   function loadProgress(cb){
     if(!hasStorage){ cb(); return; }
-    window.storage.get(STORAGE_KEY, false).then(function(res){
-      if(res && res.value){
+    loadStored(STORAGE_KEY, function(value){
+      if(value){
         try{
-          var parsed = JSON.parse(res.value);
+          var parsed = JSON.parse(value);
           progress.learned = parsed.learned || {};
+          progress.favorites = parsed.favorites || {};
           progress.streak = parsed.streak || {count:0,last:null};
           progress.quiz = parsed.quiz || {attempts:0,best:0,lastScorePct:0};
         }catch(e){ /* keep defaults */ }
       }
       cb();
-    }).catch(function(){ cb(); });
+    });
   }
 
   function touchStreak(){
@@ -547,6 +593,9 @@
   }
   function totalLearned(){
     var n=0; PHRASES.forEach(function(p){ if(progress.learned[p.id]) n++; }); return n;
+  }
+  function totalFavorites(){
+    var n=0; PHRASES.forEach(function(p){ if(progress.favorites[p.id]) n++; }); return n;
   }
 
   /* ================= SPEECH ================= */
@@ -577,11 +626,11 @@
       if(langCode==='tl'){
         u.lang = filVoice ? filVoice.lang : 'fil-PH';
         if(filVoice) u.voice = filVoice;
-        u.rate = 0.86;
+        u.rate = state.settings.speechRate;
       } else {
         u.lang = enVoice ? enVoice.lang : 'en-US';
         if(enVoice) u.voice = enVoice;
-        u.rate = 0.95;
+        u.rate = Math.min(1.15, state.settings.speechRate + 0.05);
       }
       speechSynthesis.speak(u);
     }catch(e){ /* silent */ }
@@ -650,12 +699,20 @@
   function translateNow(text, dir){
     if(!text || !text.trim()) return;
     var meta = directionMeta(dir);
+    state.trLastText = text.trim();
     state.trTranslating = true;
     state.trStatus = '';
     render();
     var langpair = meta.srcCode + '|' + meta.dstCode;
     var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.trim()) + '&langpair=' + langpair;
-    fetch(url).then(function(r){ return r.json(); }).then(function(data){
+    var controller = window.AbortController ? new AbortController() : null;
+    var timedOut = false;
+    var timeoutId = window.setTimeout(function(){
+      timedOut = true;
+      if(controller) controller.abort();
+    }, 12000);
+    fetch(url, controller ? {signal:controller.signal} : {}).then(function(r){ return r.json(); }).then(function(data){
+      window.clearTimeout(timeoutId);
       state.trTranslating = false;
       var out = data && data.responseData && data.responseData.translatedText;
       if(!out){ state.trStatus = 'Could not translate that — please try again.'; render(); return; }
@@ -671,21 +728,23 @@
       speakLang(out, meta.dstSpeak);
       render();
     }).catch(function(){
+      window.clearTimeout(timeoutId);
       state.trTranslating = false;
-      state.trStatus = 'Network error — check your connection and try again.';
+      state.trStatus = timedOut ? 'Translation timed out — tap retry and try again.' : 'Network error — check your connection and try again.';
       render();
     });
   }
 
   function saveTrHistory(){
     if(!hasStorage) return;
-    try{ window.storage.set('tagalog-translate-history-v1', JSON.stringify(state.trHistory), false); }catch(e){}
+    saveStored('tagalog-translate-history-v1', JSON.stringify(state.trHistory));
   }
 
   /* ================= APP STATE ================= */
   var state = {
     tab:'home',          // home | quiz | progress
     homeView:'grid',      // grid | deck
+    homeFilter:'all',
     deckCat:null,
     cardIdx:0,
     flipped:false,
@@ -697,11 +756,13 @@
     quizScore:0,
     quizAnswered:false,
     searchTerm:'',
+    settings:{speechRate:0.9, autoSpeak:false},
     trDirection:'en2tl',
     trListening:false,
     trTranslating:false,
     trSource:'',
     trTranslated:'',
+    trLastText:'',
     trStatus:'',
     trTyped:'',
     trHistory:[]
@@ -730,12 +791,17 @@
           '<div class="txt"><div class="tl">'+esc(p.tl)+'</div>' +
           '<div class="ph">'+esc(p.ph)+'</div>' +
           '<div class="en">'+esc(p.en)+(p.alt?' <span class="alt-inline">· '+esc(p.alt)+'</span>':'')+'</div></div>' +
+          '<button class="favorite-btn '+(progress.favorites[p.id]?'active':'')+'" data-action="toggle-favorite" data-id="'+p.id+'" aria-label="'+(progress.favorites[p.id]?'Remove favorite':'Add favorite')+'">'+(progress.favorites[p.id]?'★':'☆')+'</button>' +
           '<button class="speak-btn" data-action="speak" data-text="'+esc(p.tl)+'" aria-label="Play pronunciation">🔊</button>' +
         '</div>';
       }).join('') : '<div class="empty-note">Walang tugma · No matches. Try a different word.</div>') + '</div>';
     }
 
-    var catCards = CATEGORIES.map(function(c){
+    var catCards = CATEGORIES.filter(function(c){
+      if(state.homeFilter==='favorites') return phrasesOf(c.id).some(function(p){ return progress.favorites[p.id]; });
+      if(state.homeFilter==='new') return phrasesOf(c.id).some(function(p){ return !progress.learned[p.id]; });
+      return true;
+    }).map(function(c){
       var total = phrasesOf(c.id).length;
       var done = learnedCountOf(c.id);
       var pct = total? Math.round(done/total*100):0;
@@ -768,6 +834,12 @@
       '</div>' +
       searchHtml +
 
+      '<div class="filter-row" aria-label="Phrase filters">' +
+        '<button class="filter-btn '+(state.homeFilter==='all'?'active':'')+'" data-action="set-home-filter" data-filter="all">All · Lahat</button>' +
+        '<button class="filter-btn '+(state.homeFilter==='new'?'active':'')+'" data-action="set-home-filter" data-filter="new">Not learned · Hindi pa</button>' +
+        '<button class="filter-btn '+(state.homeFilter==='favorites'?'active':'')+'" data-action="set-home-filter" data-filter="favorites">★ Favorites · Paborito ('+totalFavorites()+')</button>' +
+      '</div>' +
+
       '<div class="section-label">Mga Kategorya · Categories</div>' +
       '<div class="cat-grid">'+catCards+'</div>' +
 
@@ -797,7 +869,7 @@
       '<div class="top-progress"><div class="fill" style="width:'+pct+'%;background:var(--'+cat.color+')"></div></div>' +
 
       '<div class="card-stage">' +
-        '<div class="signboard '+(state.flipped?'flipped':'')+' '+(isLearned?'is-learned':'')+'" data-action="flip-card" style="--c:var(--'+cat.color+')">' +
+        '<div class="signboard '+(state.flipped?'flipped':'')+' '+(isLearned?'is-learned':'')+'" data-action="flip-card" tabindex="0" role="button" aria-label="'+(state.flipped?'Show Tagalog phrase':'Show English meaning')+'" style="--c:var(--'+cat.color+')">' +
           '<div class="board-learned-badge">✓ KABISADO · LEARNED</div>' +
           '<div class="board-face board-front">' +
             '<div class="rivet tl"></div><div class="rivet tr"></div><div class="rivet bl"></div><div class="rivet br"></div>' +
@@ -807,6 +879,7 @@
               '<div class="board-hint">I-tap upang baligtarin · Tap to flip</div>' +
             '</div>' +
             '<button class="board-speak" data-action="speak-stop" data-text="'+esc(p.tl)+'" aria-label="Play pronunciation">🔊</button>' +
+            '<button class="board-favorite '+(progress.favorites[p.id]?'active':'')+'" data-action="toggle-favorite" data-id="'+p.id+'" aria-label="'+(progress.favorites[p.id]?'Remove favorite':'Add favorite')+'">'+(progress.favorites[p.id]?'★':'☆')+'</button>' +
           '</div>' +
           '<div class="board-face board-back">' +
             '<div class="rivet tl"></div><div class="rivet tr"></div><div class="rivet bl"></div><div class="rivet br"></div>' +
@@ -817,6 +890,7 @@
               (p.alt ? '<div class="board-alt">also: '+esc(p.alt)+'</div>' : '') +
             '</div>' +
             '<button class="board-speak" data-action="speak-stop" data-text="'+esc(p.tl)+'" aria-label="Play pronunciation">🔊</button>' +
+            '<button class="board-favorite '+(progress.favorites[p.id]?'active':'')+'" data-action="toggle-favorite" data-id="'+p.id+'" aria-label="'+(progress.favorites[p.id]?'Remove favorite':'Add favorite')+'">'+(progress.favorites[p.id]?'★':'☆')+'</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -831,6 +905,12 @@
         '<button class="nav-btn" data-action="next-card" '+(idx===deck.length-1?'disabled':'')+'>Next · Susunod ▶</button>' +
       '</div>'
     );
+  }
+
+  function speakCurrentCard(){
+    if(!state.settings.autoSpeak || !state.deckCat) return;
+    var deck = phrasesOf(state.deckCat);
+    if(deck[state.cardIdx]) speak(deck[state.cardIdx].tl);
   }
 
   /* ================= QUIZ LOGIC ================= */
@@ -1035,7 +1115,7 @@
         '<div class="mic-hint">'+(state.trListening ? 'Nakikinig… listening' : (micSupported ? 'Tap to speak · '+meta.label : 'Voice input unavailable — type below'))+'</div>' +
       '</div>' +
 
-      '<div class="tr-status">'+esc(state.trStatus)+'</div>' +
+      '<div class="tr-status">'+(state.trStatus ? esc(state.trStatus)+' <button class="retry-btn" data-action="retry-translation">Retry · Subukan muli</button>' : '')+'</div>' +
 
       '<div class="tr-panel"><div class="lbl">'+(state.trDirection==='en2tl'?'You said · Sinabi mo (English)':'Sinabi mo · You said (Tagalog)')+'</div>'+sourceHtml+'</div>' +
       '<div class="tr-panel"><div class="lbl">'+(state.trDirection==='en2tl'?'Sa Tagalog · In Tagalog':'In English · Sa Ingles')+'</div>'+translatedHtml+'</div>' +
@@ -1095,6 +1175,14 @@
     else if(action==='tab-progress'){ state.tab='progress'; render(); }
     else if(action==='goto-quiz'){ state.tab='quiz'; state.quizStage='setup'; render(); }
     else if(action==='goto-quiz-setup'){ state.quizStage='setup'; render(); }
+    else if(action==='set-home-filter'){ state.homeFilter=el.dataset.filter; render(); }
+    else if(action==='toggle-favorite'){
+      e.stopPropagation();
+      var favoriteId = el.dataset.id;
+      progress.favorites[favoriteId] = !progress.favorites[favoriteId];
+      saveProgress();
+      render();
+    }
     else if(action==='install-app'){
       if(deferredInstallPrompt){
         deferredInstallPrompt.prompt();
@@ -1109,6 +1197,7 @@
       if(!serviceWorkerRegistration){ window.location.reload(); return; }
       serviceWorkerRegistration.update().then(function(){
         if(serviceWorkerRegistration.waiting){
+          updateAvailable = false;
           serviceWorkerRegistration.waiting.postMessage({type:'SKIP_WAITING'});
         } else {
           window.location.reload();
@@ -1139,7 +1228,7 @@
     }
 
     else if(action==='open-cat'){
-      state.homeView='deck'; state.deckCat=el.dataset.cat; state.cardIdx=0; state.flipped=false; render();
+      state.homeView='deck'; state.deckCat=el.dataset.cat; state.cardIdx=0; state.flipped=false; render(); speakCurrentCard();
     }
     else if(action==='back-home'){ state.homeView='grid'; render(); }
     else if(action==='flip-card'){ state.flipped=!state.flipped; render(); }
@@ -1154,17 +1243,17 @@
       if(progress.learned[p.id] && state.cardIdx < deck.length-1){
         state.cardIdx++; state.flipped=false;
       }
-      render();
+      render(); speakCurrentCard();
     }
     else if(action==='mark-review'){
       var deck2 = phrasesOf(state.deckCat);
       if(state.cardIdx < deck2.length-1){ state.cardIdx++; state.flipped=false; }
-      render();
+      render(); speakCurrentCard();
     }
-    else if(action==='prev-card'){ state.cardIdx=Math.max(0,state.cardIdx-1); state.flipped=false; render(); }
+    else if(action==='prev-card'){ state.cardIdx=Math.max(0,state.cardIdx-1); state.flipped=false; render(); speakCurrentCard(); }
     else if(action==='next-card'){
       var deck3=phrasesOf(state.deckCat);
-      state.cardIdx=Math.min(deck3.length-1,state.cardIdx+1); state.flipped=false; render();
+      state.cardIdx=Math.min(deck3.length-1,state.cardIdx+1); state.flipped=false; render(); speakCurrentCard();
     }
 
     else if(action==='set-quiz-cat'){ state.quizCat=el.dataset.cat; render(); }
@@ -1212,6 +1301,14 @@
   document.getElementById('app').addEventListener('input', function(e){
     if(e.target.id==='search-box'){ state.searchTerm = e.target.value; render(); }
     else if(e.target.id==='tr-type-input'){ state.trTyped = e.target.value; }
+    else if(e.target.id==='speech-rate'){
+      state.settings.speechRate = parseFloat(e.target.value) || 0.9;
+      saveStored('tagalog-settings-v1', JSON.stringify(state.settings));
+    }
+    else if(e.target.id==='auto-speak'){
+      state.settings.autoSpeak = e.target.checked;
+      saveStored('tagalog-settings-v1', JSON.stringify(state.settings));
+    }
   });
 
   document.getElementById('app').addEventListener('keydown', function(e){
@@ -1220,6 +1317,9 @@
       e.preventDefault();
       var val = e.target.value.trim();
       if(val){ translateNow(val, state.trDirection); state.trTyped=''; }
+    }
+    else if(e.target.classList.contains('signboard') && (e.key==='Enter' || e.key===' ')){
+      e.preventDefault(); state.flipped=!state.flipped; render();
     }
   });
 
@@ -1234,22 +1334,43 @@
     render();
   });
   if('serviceWorker' in navigator){
+    navigator.serviceWorker.addEventListener('controllerchange', function(){ window.location.reload(); });
     window.addEventListener('load', function(){
       navigator.serviceWorker.register('service-worker.js', {updateViaCache:'none'}).then(function(reg){
         serviceWorkerRegistration = reg;
+        if(reg.waiting) updateAvailable = true;
+        reg.addEventListener('updatefound', function(){
+          var installing = reg.installing;
+          if(!installing) return;
+          installing.addEventListener('statechange', function(){
+            if(installing.state==='installed' && navigator.serviceWorker.controller){
+              updateAvailable = true;
+              render();
+            }
+          });
+        });
       }).catch(function(){ /* silent: works fine without it too */ });
     });
   }
+    else if(action==='retry-translation'){
+      if(state.trLastText) translateNow(state.trLastText, state.trDirection);
+    }
 
   /* ================= INIT ================= */
   function loadTrHistory(cb){
     if(!hasStorage){ cb(); return; }
-    window.storage.get('tagalog-translate-history-v1', false).then(function(res){
-      if(res && res.value){ try{ state.trHistory = JSON.parse(res.value) || []; }catch(e){} }
+    loadStored('tagalog-translate-history-v1', function(value){
+      if(value){ try{ state.trHistory = JSON.parse(value) || []; }catch(e){} }
       cb();
-    }).catch(function(){ cb(); });
+    });
   }
-  loadProgress(function(){ loadTrHistory(function(){ render(); }); });
+  function loadSettings(cb){
+    loadStored('tagalog-settings-v1', function(value){
+      if(value){ try{ state.settings = Object.assign(state.settings, JSON.parse(value)); }catch(e){} }
+      cb();
+    });
+  }
+  loadProgress(function(){ loadTrHistory(function(){ loadSettings(function(){ render(); }); }); });
 })();
 </script>
 </body>
