@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tagalog Para sa Araw-araw</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B6E6E">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tagalog Araw-araw">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,600&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FDF3DF;
+    --paper-2:#FFFFFF;
+    --ink:#20291f;
+    --ink-soft:#5c6a56;
+    --yellow:#F5B700;
+    --teal:#0B6E6E;
+    --red:#C1432A;
+    --purple:#5B3A6E;
+    --green:#6E8F35;
+    --orange:#E8823D;
+    --line:rgba(32,41,31,0.14);
+    --shadow:0 10px 26px rgba(32,41,31,0.12);
+    --radius:16px;
+    --font-display:'Fraunces',serif;
+    --font-body:'Work Sans',sans-serif;
+    --font-mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 8% 4%, rgba(245,183,0,0.10), transparent 40%),
+      radial-gradient(circle at 92% 90%, rgba(11,110,110,0.10), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;}
+  input{font-family:inherit;}
+  :focus-visible{outline:3px solid var(--teal);outline-offset:2px;}
+
+  #shell{
+    max-width:520px;
+    margin:0 auto;
+    min-height:100vh;
+    padding:20px 16px 92px;
+    position:relative;
+  }
+
+  /* ---- Header ---- */
+  .app-header{margin-bottom:18px;}
+  .app-eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--teal);
+    font-weight:600;
+    display:flex;align-items:center;gap:8px;
+  }
+  .app-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--yellow);border:1px solid var(--ink);}
+  h1.app-title{
+    font-family:var(--font-display);
+    font-weight:900;
+    font-size:34px;
+    line-height:1.02;
+    margin:6px 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .app-sub{color:var(--ink-soft);font-size:14.5px;margin:0;}
+
+  /* ---- stat chips ---- */
+  .stat-row{display:flex;gap:10px;margin:16px 0 18px;}
+  .stat-chip{
+    flex:1;
+    background:var(--paper-2);
+    border:2px solid var(--ink);
+    border-radius:12px;
+    padding:10px 12px;
+    box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .stat-chip .num{font-family:var(--font-display);font-weight:800;font-size:22px;line-height:1;}
+  .stat-chip .lbl{font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
+  .stat-chip.streak .num{color:var(--red);}
+  .stat-chip.learned .num{color:var(--teal);}
+
+  /* ---- search ---- */
+  .search-wrap{position:relative;margin-bottom:20px;}
+  .search-input{
+    width:100%;padding:13px 14px 13px 40px;
+    border:2px solid var(--ink);border-radius:12px;
+    font-size:14.5px;background:var(--paper-2);color:var(--ink);
+  }
+  .search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.6;}
+  .search-results{
+    margin-top:10px;display:flex;flex-direction:column;gap:8px;
+  }
+  .search-hit{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;display:flex;align-items:center;gap:10px;
+  }
+  .search-hit .txt{flex:1;min-width:0;}
+  .search-hit .tl{font-weight:700;font-size:14.5px;}
+  .search-hit .ph{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);}
+  .search-hit .en{font-size:12.5px;color:var(--ink-soft);}
+  .speak-btn{
+    flex-shrink:0;width:34px;height:34px;border-radius:50%;
+    border:1.5px solid var(--ink);background:var(--yellow);
+    display:flex;align-items:center;justify-content:center;font-size:14px;
+  }
+  .speak-btn:active{transform:scale(0.92);}
+
+  /* ---- section label ---- */
+  .section-label{
+    font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink-soft);font-weight:600;
+    margin:22px 0 10px;
+  }
+
+  /* ---- category grid ---- */
+  .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .cat-card{
+    position:relative;text-align:left;
+    border:2px solid var(--ink);border-radius:var(--radius);
+    background:var(--paper-2);padding:14px 12px 12px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .cat-card .bar{position:absolute;top:0;left:0;right:0;height:8px;background:var(--c);}
+  .cat-card .icon{font-size:22px;display:block;margin-top:6px;}
+  .cat-card .name{font-family:var(--font-display);font-weight:700;font-size:16.5px;margin:8px 0 1px;line-height:1.1;}
+  .cat-card .sub{font-size:11.5px;color:var(--ink-soft);margin-bottom:10px;}
+  .cat-card .prog-track{height:6px;border-radius:4px;background:rgba(32,41,31,0.09);overflow:hidden;}
+  .cat-card .prog-fill{height:100%;background:var(--c);border-radius:4px;}
+  .cat-card .prog-txt{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-soft);margin-top:5px;}
+
+  /* ---- CTA band ---- */
+  .cta-band{
+    margin-top:20px;width:100%;border:2px solid var(--ink);border-radius:14px;
+    background:var(--teal);color:#fff;padding:16px;text-align:left;
+    display:flex;align-items:center;justify-content:space-between;
+    box-shadow:var(--shadow);
+  }
+  .cta-band .t{font-family:var(--font-display);font-weight:800;font-size:17px;}
+  .cta-band .s{font-size:12px;opacity:.85;margin-top:2px;}
+  .cta-band .arrow{font-size:22px;}
+
+  /* ---- back row ---- */
+  .back-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .back-btn{
+    background:none;border:none;font-size:14px;font-weight:600;color:var(--ink);
+    display:flex;align-items:center;gap:4px;padding:6px 2px;
+  }
+  .deck-title{font-family:var(--font-display);font-weight:800;font-size:19px;}
+  .deck-count{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);}
+
+  .top-progress{height:6px;border-radius:4px;background:rgba(32,41,31,0.09);margin-bottom:22px;overflow:hidden;}
+  .top-progress .fill{height:100%;background:var(--yellow);transition:width .3s ease;}
+
+  /* ---- SIGNATURE: jeepney signboard flashcard ---- */
+  .card-stage{perspective:1400px;margin:6px 0 18px;}
+  .signboard{
+    position:relative;
+    height:280px;
+    border-radius:10px;
+    cursor:pointer;
+    transform-style:preserve-3d;
+    transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .signboard.flipped{transform:rotateY(180deg);}
+  .board-face{
+    position:absolute;inset:0;
+    border-radius:10px;
+    border:3px solid var(--ink);
+    backface-visibility:hidden;
+    display:flex;flex-direction:column;
+    box-shadow:0 14px 0 rgba(32,41,31,0.16), var(--shadow);
+    overflow:hidden;
+  }
+  .board-face .rivet{
+    position:absolute;width:9px;height:9px;border-radius:50%;
+    background:var(--ink);opacity:.55;
+  }
+  .rivet.tl{top:10px;left:10px;} .rivet.tr{top:10px;right:10px;}
+  .rivet.bl{bottom:10px;left:10px;} .rivet.br{bottom:10px;right:10px;}
+  .board-front{background:var(--c);color:var(--ink);}
+  .board-back{transform:rotateY(180deg);background:var(--paper-2);color:var(--ink);}
+  .board-strip{height:34px;background:rgba(0,0,0,0.15);display:flex;align-items:center;padding:0 16px;}
+  .board-strip span{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;}
+  .board-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:10px;}
+  .board-tagalog{font-family:var(--font-display);font-weight:800;font-size:clamp(22px,6vw,30px);line-height:1.12;}
+  .board-hint{font-size:11.5px;opacity:.75;font-weight:600;}
+  .board-phonetic{font-family:var(--font-mono);font-size:15px;color:var(--teal);font-weight:600;}
+  .board-english{font-family:var(--font-display);font-weight:600;font-size:20px;}
+  .board-alt{font-family:var(--font-body);font-size:12.5px;font-style:italic;color:var(--ink-soft);margin-top:-2px;}
+  .alt-inline{font-style:italic;color:var(--ink-soft);}
+  .board-learned-badge{
+    position:absolute;top:12px;right:14px;background:var(--ink);color:var(--yellow);
+    font-family:var(--font-mono);font-size:10px;padding:3px 8px;border-radius:20px;font-weight:600;
+    display:none;
+  }
+  .signboard.is-learned .board-learned-badge{display:block;}
+  .board-speak{
+    position:absolute;bottom:12px;left:14px;
+    width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);
+    background:var(--paper-2);display:flex;align-items:center;justify-content:center;font-size:15px;
+  }
+
+  .card-actions{display:flex;gap:10px;margin-bottom:14px;}
+  .action-btn{
+    flex:1;border:2px solid var(--ink);border-radius:12px;padding:13px 8px;
+    font-weight:700;font-size:13.5px;background:var(--paper-2);
+  }
+  .action-btn.primary{background:var(--ink);color:var(--yellow);}
+  .action-btn:active{transform:translateY(1px);}
+
+  .nav-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .nav-btn{
+    border:2px solid var(--ink);background:var(--paper-2);border-radius:10px;
+    padding:10px 16px;font-weight:700;font-size:13px;
+  }
+  .nav-btn:disabled{opacity:.35;}
+
+  /* ---- quiz ---- */
+  .quiz-setup-card{
+    background:var(--paper-2);border:2px solid var(--ink);border-radius:var(--radius);
+    padding:18px;box-shadow:var(--shadow);
+  }
+  .choice-grid{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 20px;}
+  .choice-pill{
+    border:2px solid var(--ink);border-radius:20px;padding:8px 14px;font-size:13px;font-weight:600;
+    background:var(--paper-2);
+  }
+  .choice-pill.active{background:var(--yellow);}
+  .start-quiz-btn{
+    width:100%;border:2px solid var(--ink);background:var(--red);color:#fff;
+    border-radius:12px;padding:14px;font-weight:800;font-size:15px;box-shadow:var(--shadow);
+  }
+  .q-progress{display:flex;gap:5px;margin-bottom:16px;}
+  .q-progress .seg{flex:1;height:6px;border-radius:4px;background:rgba(32,41,31,0.12);}
+  .q-progress .seg.done{background:var(--teal);}
+  .q-progress .seg.current{background:var(--yellow);}
+  .q-card{background:var(--paper-2);border:2px solid var(--ink);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+  .q-eyebrow{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;}
+  .q-prompt{font-family:var(--font-display);font-weight:800;font-size:24px;margin-bottom:18px;line-height:1.15;}
+  .q-options{display:flex;flex-direction:column;gap:10px;}
+  .q-opt{
+    text-align:left;border:2px solid var(--ink);border-radius:10px;padding:13px 14px;
+    background:var(--paper);font-size:14.5px;font-weight:600;
+  }
+  .q-opt.correct{background:var(--green);color:#fff;}
+  .q-opt.wrong{background:var(--red);color:#fff;}
+  .q-opt:disabled{opacity:.65;}
+  .q-next-btn{
+    margin-top:16px;width:100%;border:2px solid var(--ink);background:var(--ink);color:var(--yellow);
+    border-radius:10px;padding:13px;font-weight:800;
+  }
+  .result-card{text-align:center;background:var(--paper-2);border:2px solid var(--ink);border-radius:var(--radius);padding:28px 20px;box-shadow:var(--shadow);}
+  .result-score{font-family:var(--font-display);font-weight:900;font-size:46px;margin:8px 0;}
+  .result-msg{font-size:14.5px;color:var(--ink-soft);margin-bottom:20px;}
+  .result-actions{display:flex;gap:10px;}
+  .result-actions button{flex:1;}
+
+  /* ---- progress view ---- */
+  .ring-wrap{display:flex;justify-content:center;margin:8px 0 20px;}
+  .prog-bar-row{margin-bottom:14px;}
+  .prog-bar-row .lbl-row{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px;}
+  .prog-bar-row .lbl-row .n{font-family:var(--font-mono);color:var(--ink-soft);font-weight:500;font-size:11.5px;}
+  .prog-bar-row .track{height:9px;border-radius:5px;background:rgba(32,41,31,0.09);overflow:hidden;}
+  .prog-bar-row .track .fill{height:100%;border-radius:5px;}
+  .reset-btn{
+    margin-top:22px;width:100%;background:none;border:2px dashed var(--ink);color:var(--red);
+    border-radius:10px;padding:12px;font-weight:700;font-size:13px;
+  }
+
+  /* ---- bottom tab bar ---- */
+  .tabbar{
+    position:fixed;bottom:0;left:0;right:0;
+    background:var(--paper-2);border-top:2px solid var(--ink);
+    display:flex;max-width:520px;margin:0 auto;
+  }
+  .tab-btn{
+    flex:1;padding:11px 4px 9px;background:none;border:none;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-size:10.5px;font-weight:700;color:var(--ink-soft);
+  }
+  .tab-btn .ic{font-size:19px;}
+  .tab-btn.active{color:var(--ink);}
+  .tab-btn.active .ic{filter:drop-shadow(0 2px 0 var(--yellow));}
+
+  .empty-note{font-size:13px;color:var(--ink-soft);text-align:center;padding:30px 10px;}
+
+  /* ---- translate view ---- */
+  .dir-toggle{display:flex;gap:8px;margin-bottom:20px;}
+  .dir-btn{
+    flex:1;border:2px solid var(--ink);border-radius:12px;padding:13px 8px;
+    background:var(--paper-2);font-weight:700;font-size:13px;text-align:center;
+  }
+  .dir-btn.active{background:var(--purple);color:#fff;}
+  .mic-stage{display:flex;flex-direction:column;align-items:center;margin:6px 0 18px;}
+  .mic-btn{
+    width:92px;height:92px;border-radius:50%;border:3px solid var(--ink);
+    background:var(--yellow);display:flex;align-items:center;justify-content:center;
+    font-size:34px;box-shadow:var(--shadow);transition:transform .15s ease, background .2s ease;
+  }
+  .mic-btn.listening{background:var(--red);color:#fff;animation:mic-pulse 1.4s ease-in-out infinite;}
+  .mic-btn:active{transform:scale(0.95);}
+  @keyframes mic-pulse{
+    0%{box-shadow:0 0 0 0 rgba(193,67,42,0.35);}
+    70%{box-shadow:0 0 0 18px rgba(193,67,42,0);}
+    100%{box-shadow:0 0 0 0 rgba(193,67,42,0);}
+  }
+  .mic-hint{font-size:12px;color:var(--ink-soft);margin-top:10px;font-weight:600;}
+  .tr-panel{
+    background:var(--paper-2);border:2px solid var(--ink);border-radius:14px;
+    padding:16px;margin-bottom:14px;box-shadow:var(--shadow);
+  }
+  .tr-panel .lbl{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:6px;}
+  .tr-panel .txt{font-family:var(--font-display);font-weight:700;font-size:19px;line-height:1.3;min-height:26px;}
+  .tr-panel .txt.placeholder{color:var(--ink-soft);font-weight:500;font-size:14px;font-family:var(--font-body);font-style:italic;}
+  .tr-panel .speak-row{display:flex;justify-content:flex-end;margin-top:8px;}
+  .tr-status{text-align:center;font-size:12.5px;color:var(--red);font-weight:600;margin:-4px 0 14px;min-height:16px;}
+  .tr-type-row{display:flex;gap:8px;margin-bottom:22px;}
+  .tr-type-row input{
+    flex:1;border:2px solid var(--ink);border-radius:10px;padding:11px 12px;font-size:14px;background:var(--paper-2);
+  }
+  .tr-type-row button{
+    border:2px solid var(--ink);border-radius:10px;padding:0 16px;background:var(--ink);color:var(--yellow);font-weight:700;font-size:13px;
+  }
+  .tr-history-item{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    margin-bottom:8px;display:flex;align-items:center;gap:10px;
+  }
+  .tr-history-item .txt{flex:1;min-width:0;}
+  .tr-history-item .src{font-size:12.5px;color:var(--ink-soft);}
+  .tr-history-item .dst{font-weight:700;font-size:14px;}
+  .tr-note{font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:4px;line-height:1.5;}
+
+  @media (prefers-reduced-motion: reduce){
+    .signboard,.top-progress .fill,.action-btn,.nav-btn{transition:none !important;}
+    .mic-btn.listening{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div id="shell"><div id="app"></div></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= DATA ================= */
+  var CATEGORIES = [
+    {id:'bati',    name:"Bati't Kumusta",   sub:'Greetings & Basics',  color:'yellow', icon:'👋'},
+    {id:'araw',    name:'Pang-araw-araw',   sub:'Everyday Phrases',   color:'orange', icon:'💬'},
+    {id:'bilang',  name:'Mga Bilang',       sub:'Numbers & Time',     color:'green',  icon:'🔢'},
+    {id:'trabaho', name:'Sa Trabaho',       sub:'At Work',            color:'purple', icon:'💼'},
+    {id:'kalye',   name:'Sa Kalye',         sub:'Getting Around',     color:'teal',   icon:'🚕'},
+    {id:'pagkain', name:'Sa Hapag-Kainan',  sub:'Food & Dining',      color:'red',    icon:'🍚'},
+    {id:'palengke',name:'Sa Palengke',      sub:'Shopping & Market',  color:'orange', icon:'🛒'},
+    {id:'sos',     name:'Emergency',        sub:'Health & Safety',    color:'red',    icon:'🚨'}
+  ];
+
+  var PHRASES = [
+    ['bati','Kumusta ka?','koo-MUS-tah kah',"How are you?","Hello! / Hi! (casual greeting)"],
+    ['bati','Mabuti naman, ikaw?','mah-BOO-tee NAH-mahn ee-KAW',"I'm fine, and you?"],
+    ['bati','Magandang umaga','mah-gan-DANG oo-MAH-gah',"Good morning"],
+    ['bati','Magandang hapon','mah-gan-DANG HAH-pon',"Good afternoon"],
+    ['bati','Magandang gabi','mah-gan-DANG GAH-bee',"Good evening"],
+    ['bati','Salamat po','sah-LAH-maht poh',"Thank you","Thanks"],
+    ['bati','Walang anuman','WAH-lahng ah-NOO-mahn',"You're welcome","No worries / don't mention it"],
+    ['bati','Paalam','pah-AH-lahm',"Goodbye","Bye / see you"],
+    ['bati','Ingat ka','EE-ngaht kah',"Take care","Be safe"],
+    ['bati','Patawad','pah-TAH-wahd',"Sorry / excuse me"],
+    ['bati','Oo / Hindi po','OH-oh / hin-DEE poh',"Yes / No (polite)"],
+
+    ['araw','Ano ang pangalan mo?','AH-noh ahng pah-NGAH-lahn moh',"What's your name?"],
+    ['araw','Ang pangalan ko ay Babu','ahng pah-NGAH-lahn koh eye BAH-boo',"My name is Babu"],
+    ['araw','Saan ka pupunta?','sah-AHN kah poo-poon-TAH',"Where are you going?","Where are you headed?"],
+    ['araw','Hindi ko maintindihan','hin-DEE koh mah-in-tin-DEE-hahn',"I don't understand"],
+    ['araw','Pwede mo bang ulitin?','PWEH-deh moh bahng oo-lee-TEEN',"Can you repeat that?"],
+    ['araw','Marunong ka ba mag-Ingles?','mah-ROO-nong kah bah mahg-eeng-LEHS',"Do you speak English?"],
+    ['araw','Konti lang','kon-TEE lahng',"Just a little","A bit only"],
+    ['araw','Sandali lang po','sahn-dah-LEE lahng poh',"Just a moment please","Hold on a second"],
+    ['araw','Tara na','TAH-rah nah',"Let's go","Come on, let's go"],
+    ['araw','Sige, okay lang','SEE-geh OH-kay lahng',"Sure, that's fine","Okay / alright"],
+    ['araw','Puwede bang magtanong?','poo-WEH-deh bahng mahg-tah-NONG',"May I ask something?"],
+
+    ['bilang','Isa','EE-sah',"One"],
+    ['bilang','Dalawa','dah-lah-WAH',"Two"],
+    ['bilang','Tatlo','taht-LOH',"Three"],
+    ['bilang','Apat','AH-paht',"Four"],
+    ['bilang','Lima','lee-MAH',"Five"],
+    ['bilang','Anim','AH-neem',"Six"],
+    ['bilang','Pito','PEE-toh',"Seven"],
+    ['bilang','Walo','WAH-loh',"Eight"],
+    ['bilang','Siyam','SEE-yahm',"Nine"],
+    ['bilang','Sampu','sahm-POO',"Ten"],
+    ['bilang','Anong oras na?','AH-nong OH-rahs nah',"What time is it?"],
+    ['bilang','Bukas / Kahapon / Ngayon','BOO-kahs / kah-HAH-pon / ngah-YOHN',"Tomorrow / Yesterday / Now"],
+
+    ['trabaho','Magandang umaga sa inyong lahat','mah-gan-DANG oo-MAH-gah sah in-YONG lah-HAHT',"Good morning everyone"],
+    ['trabaho','Pwede ba tayong mag-meeting?','PWEH-deh bah TAH-yong mahg-MEE-ting',"Can we have a meeting?"],
+    ['trabaho','Kailan ang deadline?','kah-ee-LAHN ahng DEHD-line',"When is the deadline?"],
+    ['trabaho','Maayos ang ginawa mo','mah-AH-yos ahng gee-NAH-wah moh',"You did good work"],
+    ['trabaho','Magaling!','mah-gah-LEENG',"Well done!","Great job! / Nice!"],
+    ['trabaho','May tanong ako','my tah-NONG ah-KOH',"I have a question"],
+    ['trabaho','Tapos na ba ito?','TAH-pos nah bah EE-toh',"Is this done already?"],
+    ['trabaho','Mag-uusap tayo mamaya','mahg-oo-oo-SAHP TAH-yoh mah-mah-YAH',"We'll talk later"],
+    ['trabaho','Pasensya na, medyo abala ako','pah-SEHN-shah nah MEHD-yoh ah-BAH-lah ah-KOH',"Sorry, I'm a bit busy"],
+    ['trabaho','Salamat sa tulong mo','sah-LAH-maht sah TOO-long moh',"Thanks for your help","Thank you for helping"],
+
+    ['kalye','Magkano ang pamasahe?','mahg-KAH-noh ahng pah-mah-SAH-heh',"How much is the fare?"],
+    ['kalye','Sa tapat lang po','sah TAH-paht lahng poh',"It's just up ahead"],
+    ['kalye','Kaliwa','kah-lee-WAH',"Left"],
+    ['kalye','Kanan','KAH-nahn',"Right"],
+    ['kalye','Diretso lang','dee-REHT-soh lahng',"Just go straight"],
+    ['kalye','Para po!','PAH-rah poh',"Stop here please! (jeepney/bus)"],
+    ['kalye','Malapit na ba?','mah-lah-PEET nah bah',"Is it near already?"],
+    ['kalye','Saan ang pinakamalapit na MRT?','sah-AHN ahng pee-nah-kah-mah-lah-PEET nah em-ar-TEE',"Where's the nearest MRT?"],
+    ['kalye','Mag-Grab ako mamaya','mahg-GRAB ah-koh mah-mah-YAH',"I'll book a Grab later"],
+    ['kalye','Trapik dito','TRAH-peek DEE-toh',"There's traffic here"],
+
+    ['pagkain','Gutom na ako','goo-TOM nah ah-KOH',"I'm hungry already"],
+    ['pagkain','Ano ang paborito mong pagkain?','AH-noh ahng pah-boh-REE-toh mong pahg-KAH-in',"What's your favorite food?"],
+    ['pagkain','Pwede pong makahingi ng tubig?','PWEH-deh pong mah-kah-hee-NGEE nahng TOO-big',"May I have some water please?"],
+    ['pagkain','Ang sarap nito!','ahng SAH-rahp NEE-toh',"This is delicious!","So good! / Yummy!"],
+    ['pagkain','Pabili po ng menu','pah-BEE-lee poh nahng MEH-noo',"Can I see the menu please?"],
+    ['pagkain','Pwede na po ang bill','PWEH-deh nah poh ahng bill',"Can I get the bill please?"],
+    ['pagkain','Hindi ako marunong kumain ng maanghang','hin-DEE ah-koh mah-ROO-nong koo-MAH-in nahng mah-ahng-HAHNG',"I can't eat spicy food"],
+    ['pagkain','Busog na ako','boo-SOG nah ah-koh',"I'm full already","I'm full"],
+    ['pagkain','Pwede bang i-take out?','PWEH-deh bahng eye-take-out',"Can I get this to go?"],
+    ['pagkain','Ano ang specialty dito?','AH-noh ahng speh-SHAHL-tee DEE-toh',"What's the specialty here?"],
+
+    ['palengke','Magkano ito?','mahg-KAH-noh EE-toh',"How much is this?"],
+    ['palengke','Puwede bang tumawad?','poo-WEH-deh bahng too-mah-WAHD',"Can I bargain?"],
+    ['palengke','Meron po ba kayong ito?','MEH-ron poh bah kah-YONG EE-toh',"Do you have this?"],
+    ['palengke','Saan ang palengke?','sah-AHN ahng pah-LENG-keh',"Where is the market?"],
+    ['palengke','Ito na lang po','EE-toh nah lahng poh',"I'll just take this one"],
+    ['palengke','Tingnan ko lang muna','ting-NAHN koh lahng MOO-nah',"I'll just take a look first"],
+    ['palengke','Meron po ba ibang kulay?','MEH-ron poh bah ee-bahng koo-LIE',"Does this come in another color?"],
+    ['palengke','Magkano lahat-lahat?','mahg-KAH-noh lah-HAHT-lah-HAHT',"How much is everything total?"],
+    ['palengke','Tumatanggap ba kayo ng card?','too-mah-tahng-GAHP bah kah-YOH nahng card',"Do you accept card?"],
+    ['palengke','Sukli po','SOOK-lee poh',"My change, please","Change, please"],
+
+    ['sos','Tulong!','TOO-long',"Help!"],
+    ['sos','Masakit ang ulo ko','mah-SAH-kit ahng OO-loh koh',"My head hurts"],
+    ['sos','Kailangan ko ng doktor','kah-ee-LAHN-gahn koh nahng DOK-tor',"I need a doctor"],
+    ['sos','Tawagan mo ang ambulansya','tah-WAH-gahn moh ahng ahm-boo-LAHN-syah',"Call an ambulance"],
+    ['sos','Nawawala ako','nah-wah-wah-LAH ah-koh',"I'm lost"],
+    ['sos','Saan ang pinakamalapit na ospital?','sah-AHN ahng pee-nah-kah-mah-lah-PEET nah os-PEE-tahl',"Where's the nearest hospital?"],
+    ['sos','Pulis!','POO-lees',"Police!"],
+    ['sos','May allergy ako dito','my ah-LER-jee ah-koh DEE-toh',"I'm allergic to this"],
+    ['sos','Hindi maganda ang pakiramdam ko','hin-DEE mah-gahn-DAH ahng pah-kee-rahm-DAHM koh',"I'm not feeling well"],
+    ['sos','Kailangan ko ng gamot','kah-ee-LAHN-gahn koh nahng gah-MOT',"I need medicine"]
+  ].map(function(row,i){ return {id:'p'+(i+1), cat:row[0], tl:row[1], ph:row[2], en:row[3], alt:row[4]||''}; });
+
+  var CAT_BY_ID = {};
+  CATEGORIES.forEach(function(c){ CAT_BY_ID[c.id]=c; });
+
+  function phrasesOf(catId){ return PHRASES.filter(function(p){return p.cat===catId;}); }
+
+  /* ================= STATE / STORAGE ================= */
+  var STORAGE_KEY = 'tagalog-daily-progress-v1';
+  var hasStorage = !!(window.storage && window.storage.get && window.storage.set);
+
+  var progress = {
+    learned: {},          // id -> true
+    streak: {count:0, last:null},
+    quiz: {attempts:0, best:0, lastScorePct:0}
+  };
+
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  }
+
+  function saveProgress(){
+    if(!hasStorage) return;
+    try{ window.storage.set(STORAGE_KEY, JSON.stringify(progress), false); }
+    catch(e){ /* silent */ }
+  }
+
+  function loadProgress(cb){
+    if(!hasStorage){ cb(); return; }
+    window.storage.get(STORAGE_KEY, false).then(function(res){
+      if(res && res.value){
+        try{
+          var parsed = JSON.parse(res.value);
+          progress.learned = parsed.learned || {};
+          progress.streak = parsed.streak || {count:0,last:null};
+          progress.quiz = parsed.quiz || {attempts:0,best:0,lastScorePct:0};
+        }catch(e){ /* keep defaults */ }
+      }
+      cb();
+    }).catch(function(){ cb(); });
+  }
+
+  function touchStreak(){
+    var t = todayStr();
+    if(progress.streak.last === t) return;
+    var y = new Date(); y.setDate(y.getDate()-1);
+    var yStr = y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+    if(progress.streak.last === yStr){ progress.streak.count += 1; }
+    else { progress.streak.count = 1; }
+    progress.streak.last = t;
+    saveProgress();
+  }
+
+  function learnedCountOf(catId){
+    return phrasesOf(catId).filter(function(p){return progress.learned[p.id];}).length;
+  }
+  function totalLearned(){
+    var n=0; PHRASES.forEach(function(p){ if(progress.learned[p.id]) n++; }); return n;
+  }
+
+  /* ================= SPEECH ================= */
+  var filVoice = null;
+  var enVoice = null;
+  function pickVoice(){
+    if(!window.speechSynthesis) return;
+    var voices = speechSynthesis.getVoices();
+    filVoice = voices.find(function(v){
+      var l=(v.lang||'').toLowerCase();
+      return l.indexOf('fil')===0 || l.indexOf('tl')===0 || l==='fil-ph';
+    }) || null;
+    enVoice = voices.find(function(v){
+      var l=(v.lang||'').toLowerCase();
+      return l.indexOf('en')===0;
+    }) || null;
+  }
+  if(window.speechSynthesis){
+    pickVoice();
+    speechSynthesis.onvoiceschanged = pickVoice;
+  }
+  function speak(text){ speakLang(text, 'tl'); }
+  function speakLang(text, langCode){
+    if(!window.speechSynthesis) return;
+    try{
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      if(langCode==='tl'){
+        u.lang = filVoice ? filVoice.lang : 'fil-PH';
+        if(filVoice) u.voice = filVoice;
+        u.rate = 0.86;
+      } else {
+        u.lang = enVoice ? enVoice.lang : 'en-US';
+        if(enVoice) u.voice = enVoice;
+        u.rate = 0.95;
+      }
+      speechSynthesis.speak(u);
+    }catch(e){ /* silent */ }
+  }
+
+  /* ================= LIVE TRANSLATE (speech + MyMemory API) ================= */
+  var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var recognizer = null;
+
+  function directionMeta(dir){
+    // dir: 'en2tl' or 'tl2en'
+    return dir==='en2tl'
+      ? { srcLang:'en-US', srcCode:'en', dstCode:'tl', dstSpeak:'tl', label:'English → Tagalog' }
+      : { srcLang:'fil-PH', srcCode:'tl', dstCode:'en', dstSpeak:'en', label:'Tagalog → English' };
+  }
+
+  function startListening(){
+    if(!SpeechRecognitionCtor){
+      state.trStatus = "Voice input isn't supported in this browser — try Chrome, or type below.";
+      render();
+      return;
+    }
+    var meta = directionMeta(state.trDirection);
+    try{
+      recognizer = new SpeechRecognitionCtor();
+      recognizer.lang = meta.srcLang;
+      recognizer.interimResults = true;
+      recognizer.continuous = false;
+      recognizer.maxAlternatives = 1;
+
+      recognizer.onstart = function(){ state.trListening=true; state.trStatus=''; state.trSource=''; state.trTranslated=''; render(); };
+      recognizer.onresult = function(ev){
+        var transcript = '';
+        for(var i=0;i<ev.results.length;i++){ transcript += ev.results[i][0].transcript; }
+        state.trSource = transcript;
+        render();
+        var last = ev.results[ev.results.length-1];
+        if(last.isFinal){ translateNow(transcript, state.trDirection); }
+      };
+      recognizer.onerror = function(ev){
+        state.trListening=false;
+        if(ev.error==='not-allowed' || ev.error==='service-not-allowed'){
+          state.trStatus = 'Microphone access was blocked — allow it in your browser settings.';
+        } else if(ev.error==='no-speech'){
+          state.trStatus = "Didn't catch that — try again.";
+        } else {
+          state.trStatus = 'Voice input error — please try again.';
+        }
+        render();
+      };
+      recognizer.onend = function(){ state.trListening=false; render(); };
+      recognizer.start();
+    }catch(e){
+      state.trListening=false;
+      state.trStatus = 'Could not start voice input — try again.';
+      render();
+    }
+  }
+
+  function stopListening(){
+    if(recognizer){ try{ recognizer.stop(); }catch(e){} }
+    state.trListening=false;
+    render();
+  }
+
+  function translateNow(text, dir){
+    if(!text || !text.trim()) return;
+    var meta = directionMeta(dir);
+    state.trTranslating = true;
+    state.trStatus = '';
+    render();
+    var langpair = meta.srcCode + '|' + meta.dstCode;
+    var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.trim()) + '&langpair=' + langpair;
+    fetch(url).then(function(r){ return r.json(); }).then(function(data){
+      state.trTranslating = false;
+      var out = data && data.responseData && data.responseData.translatedText;
+      if(!out){ state.trStatus = 'Could not translate that — please try again.'; render(); return; }
+      if(/MYMEMORY WARNING/i.test(out)){
+        state.trStatus = 'Free translation quota reached for today — try again later.';
+        render(); return;
+      }
+      state.trSource = text.trim();
+      state.trTranslated = out;
+      state.trHistory.unshift({ src:text.trim(), dst:out, dir:dir });
+      state.trHistory = state.trHistory.slice(0,5);
+      saveTrHistory();
+      speakLang(out, meta.dstSpeak);
+      render();
+    }).catch(function(){
+      state.trTranslating = false;
+      state.trStatus = 'Network error — check your connection and try again.';
+      render();
+    });
+  }
+
+  function saveTrHistory(){
+    if(!hasStorage) return;
+    try{ window.storage.set('tagalog-translate-history-v1', JSON.stringify(state.trHistory), false); }catch(e){}
+  }
+
+  /* ================= APP STATE ================= */
+  var state = {
+    tab:'home',          // home | quiz | progress
+    homeView:'grid',      // grid | deck
+    deckCat:null,
+    cardIdx:0,
+    flipped:false,
+    quizStage:'setup',   // setup | running | result
+    quizCat:'all',
+    quizLen:8,
+    quizQuestions:[],
+    quizIdx:0,
+    quizScore:0,
+    quizAnswered:false,
+    searchTerm:'',
+    trDirection:'en2tl',
+    trListening:false,
+    trTranslating:false,
+    trSource:'',
+    trTranslated:'',
+    trStatus:'',
+    trTyped:'',
+    trHistory:[]
+  };
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ================= RENDER: HOME ================= */
+  function renderHome(){
+    if(state.homeView==='deck' && state.deckCat){ return renderDeck(); }
+
+    var streak = progress.streak.count || 0;
+    var learned = totalLearned();
+
+    var searchHtml = '';
+    if(state.searchTerm.trim().length){
+      var q = state.searchTerm.trim().toLowerCase();
+      var hits = PHRASES.filter(function(p){
+        return p.tl.toLowerCase().indexOf(q)>-1 || p.en.toLowerCase().indexOf(q)>-1 ||
+          (p.alt && p.alt.toLowerCase().indexOf(q)>-1);
+      }).slice(0,6);
+      searchHtml = '<div class="search-results">' + (hits.length ? hits.map(function(p){
+        return '<div class="search-hit">' +
+          '<div class="txt"><div class="tl">'+esc(p.tl)+'</div>' +
+          '<div class="ph">'+esc(p.ph)+'</div>' +
+          '<div class="en">'+esc(p.en)+(p.alt?' <span class="alt-inline">· '+esc(p.alt)+'</span>':'')+'</div></div>' +
+          '<button class="speak-btn" data-action="speak" data-text="'+esc(p.tl)+'" aria-label="Play pronunciation">🔊</button>' +
+        '</div>';
+      }).join('') : '<div class="empty-note">Walang tugma. Try a different word.</div>') + '</div>';
+    }
+
+    var catCards = CATEGORIES.map(function(c){
+      var total = phrasesOf(c.id).length;
+      var done = learnedCountOf(c.id);
+      var pct = total? Math.round(done/total*100):0;
+      return '<button class="cat-card" style="--c:var(--'+c.color+')" data-action="open-cat" data-cat="'+c.id+'">' +
+        '<div class="bar"></div>' +
+        '<span class="icon">'+c.icon+'</span>' +
+        '<div class="name">'+esc(c.name)+'</div>' +
+        '<div class="sub">'+esc(c.sub)+'</div>' +
+        '<div class="prog-track"><div class="prog-fill" style="width:'+pct+'%"></div></div>' +
+        '<div class="prog-txt">'+done+' / '+total+' kabisado</div>' +
+      '</button>';
+    }).join('');
+
+    return (
+      '<div class="app-header">' +
+        '<div class="app-eyebrow"><span class="dot"></span>PARA SA ARAW-ARAW</div>' +
+        '<h1 class="app-title">Tagalog Para sa<br>Araw-araw</h1>' +
+        '<p class="app-sub">Practical Tagalog for daily communication — work, commute, market, and more.</p>' +
+      '</div>' +
+
+      '<div class="stat-row">' +
+        '<div class="stat-chip streak"><div class="num">🔥 '+streak+'</div><div class="lbl">Araw na sunod-sunod</div></div>' +
+        '<div class="stat-chip learned"><div class="num">'+learned+'/'+PHRASES.length+'</div><div class="lbl">Kabisadong parirala</div></div>' +
+      '</div>' +
+
+      '<div class="search-wrap">' +
+        '<span class="search-icon">🔎</span>' +
+        '<input class="search-input" id="search-box" type="text" placeholder="Paano sasabihin sa Tagalog…" value="'+esc(state.searchTerm)+'" />' +
+      '</div>' +
+      searchHtml +
+
+      '<div class="section-label">Mga Kategorya · Categories</div>' +
+      '<div class="cat-grid">'+catCards+'</div>' +
+
+      '<button class="cta-band" data-action="goto-quiz">' +
+        '<div><div class="t">Simulan ang Pagsasanay</div><div class="s">Test yourself with a quick quiz</div></div>' +
+        '<div class="arrow">→</div>' +
+      '</button>'
+    );
+  }
+
+  /* ================= RENDER: DECK / FLASHCARDS ================= */
+  function renderDeck(){
+    var cat = CAT_BY_ID[state.deckCat];
+    var deck = phrasesOf(cat.id);
+    var idx = Math.max(0, Math.min(state.cardIdx, deck.length-1));
+    var p = deck[idx];
+    var isLearned = !!progress.learned[p.id];
+    var pct = Math.round(((idx+1)/deck.length)*100);
+
+    return (
+      '<div class="back-row">' +
+        '<button class="back-btn" data-action="back-home">‹ Home</button>' +
+        '<div style="text-align:right;"><div class="deck-title">'+esc(cat.name)+'</div>' +
+        '<div class="deck-count">Kard '+(idx+1)+' ng '+deck.length+'</div></div>' +
+      '</div>' +
+      '<div class="top-progress"><div class="fill" style="width:'+pct+'%;background:var(--'+cat.color+')"></div></div>' +
+
+      '<div class="card-stage">' +
+        '<div class="signboard '+(state.flipped?'flipped':'')+' '+(isLearned?'is-learned':'')+'" data-action="flip-card" style="--c:var(--'+cat.color+')">' +
+          '<div class="board-learned-badge">✓ KABISADO</div>' +
+          '<div class="board-face board-front">' +
+            '<div class="rivet tl"></div><div class="rivet tr"></div><div class="rivet bl"></div><div class="rivet br"></div>' +
+            '<div class="board-strip"><span>'+esc(cat.name)+'</span></div>' +
+            '<div class="board-body">' +
+              '<div class="board-tagalog">'+esc(p.tl)+'</div>' +
+              '<div class="board-hint">i-tap upang baligtarin · tap to flip</div>' +
+            '</div>' +
+            '<button class="board-speak" data-action="speak-stop" data-text="'+esc(p.tl)+'" aria-label="Play pronunciation">🔊</button>' +
+          '</div>' +
+          '<div class="board-face board-back">' +
+            '<div class="rivet tl"></div><div class="rivet tr"></div><div class="rivet bl"></div><div class="rivet br"></div>' +
+            '<div class="board-strip"><span>Pagbigkas · Meaning</span></div>' +
+            '<div class="board-body">' +
+              '<div class="board-phonetic">'+esc(p.ph)+'</div>' +
+              '<div class="board-english">'+esc(p.en)+'</div>' +
+              (p.alt ? '<div class="board-alt">also: '+esc(p.alt)+'</div>' : '') +
+            '</div>' +
+            '<button class="board-speak" data-action="speak-stop" data-text="'+esc(p.tl)+'" aria-label="Play pronunciation">🔊</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card-actions">' +
+        '<button class="action-btn" data-action="mark-review">Balik-aralan</button>' +
+        '<button class="action-btn primary" data-action="mark-learned">'+(isLearned?'✓ Nakabisado':'Kabisado ko!')+'</button>' +
+      '</div>' +
+
+      '<div class="nav-row">' +
+        '<button class="nav-btn" data-action="prev-card" '+(idx===0?'disabled':'')+'>◀ Prev</button>' +
+        '<button class="nav-btn" data-action="next-card" '+(idx===deck.length-1?'disabled':'')+'>Next ▶</button>' +
+      '</div>'
+    );
+  }
+
+  /* ================= QUIZ LOGIC ================= */
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+
+  function buildQuiz(catId, count){
+    var pool = catId==='all' ? PHRASES : phrasesOf(catId);
+    var picks = shuffle(pool).slice(0, Math.min(count, pool.length));
+    return picks.map(function(p){
+      var dir = Math.random() < 0.5 ? 'tl2en' : 'en2tl';
+      var correctText = dir==='tl2en' ? p.en : p.tl;
+      var distractPool = shuffle(PHRASES.filter(function(x){return x.id!==p.id;}));
+      var seen = {}; seen[correctText]=true;
+      var opts = [correctText];
+      for(var i=0;i<distractPool.length && opts.length<4;i++){
+        var val = dir==='tl2en' ? distractPool[i].en : distractPool[i].tl;
+        if(!seen[val]){ seen[val]=true; opts.push(val); }
+      }
+      opts = shuffle(opts);
+      return {
+        phrase:p, dir:dir,
+        prompt: dir==='tl2en' ? p.tl : p.en,
+        options: opts,
+        correctText: correctText
+      };
+    });
+  }
+
+  function renderQuiz(){
+    if(state.quizStage==='setup') return renderQuizSetup();
+    if(state.quizStage==='running') return renderQuizRunning();
+    return renderQuizResult();
+  }
+
+  function renderQuizSetup(){
+    var catPills = ['<button class="choice-pill '+(state.quizCat==='all'?'active':'')+'" data-action="set-quiz-cat" data-cat="all">Lahat · All</button>']
+      .concat(CATEGORIES.map(function(c){
+        return '<button class="choice-pill '+(state.quizCat===c.id?'active':'')+'" data-action="set-quiz-cat" data-cat="'+c.id+'">'+c.icon+' '+esc(c.name)+'</button>';
+      })).join('');
+
+    var lenPills = [5,8,12].map(function(n){
+      return '<button class="choice-pill '+(state.quizLen===n?'active':'')+'" data-action="set-quiz-len" data-len="'+n+'">'+n+' tanong</button>';
+    }).join('');
+
+    return (
+      '<div class="app-header">' +
+        '<div class="app-eyebrow"><span class="dot"></span>PAGSASANAY</div>' +
+        '<h1 class="app-title">Practice Quiz</h1>' +
+        '<p class="app-sub">Multiple choice — pick a category and length.</p>' +
+      '</div>' +
+      '<div class="quiz-setup-card">' +
+        '<div class="section-label" style="margin-top:0;">Kategorya</div>' +
+        '<div class="choice-grid">'+catPills+'</div>' +
+        '<div class="section-label">Haba ng Quiz</div>' +
+        '<div class="choice-grid">'+lenPills+'</div>' +
+        '<button class="start-quiz-btn" data-action="start-quiz">Simulan · Start Quiz</button>' +
+      '</div>'
+    );
+  }
+
+  function renderQuizRunning(){
+    var qs = state.quizQuestions;
+    var i = state.quizIdx;
+    var q = qs[i];
+    var segs = qs.map(function(_,idx){
+      var cls = idx<i ? 'done' : (idx===i?'current':'');
+      return '<div class="seg '+cls+'"></div>';
+    }).join('');
+
+    var optsHtml = q.options.map(function(opt,oi){
+      var cls='';
+      if(state.quizAnswered){
+        if(opt===q.correctText) cls='correct';
+        else if(oi===state.selectedIdx) cls='wrong';
+      }
+      return '<button class="q-opt '+cls+'" data-action="answer-quiz" data-idx="'+oi+'" '+(state.quizAnswered?'disabled':'')+'>'+esc(opt)+'</button>';
+    }).join('');
+
+    return (
+      '<div class="back-row">' +
+        '<button class="back-btn" data-action="quit-quiz">‹ Tigil</button>' +
+        '<div class="deck-count">Tanong '+(i+1)+' / '+qs.length+'</div>' +
+      '</div>' +
+      '<div class="q-progress">'+segs+'</div>' +
+      '<div class="q-card">' +
+        '<div class="q-eyebrow">'+(q.dir==='tl2en'?'Ano ang ibig sabihin?':'Paano sasabihin sa Tagalog?')+'</div>' +
+        '<div class="q-prompt">'+esc(q.prompt)+'</div>' +
+        '<div class="q-options">'+optsHtml+'</div>' +
+        (state.quizAnswered ? '<button class="q-next-btn" data-action="next-question">'+(i===qs.length-1?'Tingnan ang Score':'Susunod ▸')+'</button>' : '') +
+      '</div>'
+    );
+  }
+
+  function renderQuizResult(){
+    var pct = Math.round((state.quizScore/state.quizQuestions.length)*100);
+    var msg;
+    if(pct>=90) msg='Ang galing! Native-level ang bilis mo.';
+    else if(pct>=70) msg='Magaling! Kaunti na lang, sige pa!';
+    else if(pct>=50) msg='Maganda ang simula — ulitin ang mga flashcard.';
+    else msg='Ayos lang! Balikan ang mga kard bago mag-quiz ulit.';
+
+    return (
+      '<div class="app-header">' +
+        '<div class="app-eyebrow"><span class="dot"></span>RESULTA</div>' +
+      '</div>' +
+      '<div class="result-card">' +
+        '<div class="deck-count">Score</div>' +
+        '<div class="result-score">'+state.quizScore+'/'+state.quizQuestions.length+'</div>' +
+        '<div class="result-msg">'+msg+' Best so far: '+progress.quiz.best+'%.</div>' +
+        '<div class="result-actions">' +
+          '<button class="nav-btn" data-action="goto-quiz-setup">Ibang Setup</button>' +
+          '<button class="action-btn primary" data-action="retry-quiz">Ulitin</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ================= PROGRESS VIEW ================= */
+  function renderProgress(){
+    var learned = totalLearned();
+    var overallPct = Math.round((learned/PHRASES.length)*100);
+    var bars = CATEGORIES.map(function(c){
+      var total = phrasesOf(c.id).length;
+      var done = learnedCountOf(c.id);
+      var pct = total? Math.round(done/total*100):0;
+      return '<div class="prog-bar-row">' +
+        '<div class="lbl-row"><span>'+c.icon+' '+esc(c.name)+'</span><span class="n">'+done+'/'+total+'</span></div>' +
+        '<div class="track"><div class="fill" style="width:'+pct+'%;background:var(--'+c.color+')"></div></div>' +
+      '</div>';
+    }).join('');
+
+    return (
+      '<div class="app-header">' +
+        '<div class="app-eyebrow"><span class="dot"></span>PROGRESO</div>' +
+        '<h1 class="app-title">Your Progress</h1>' +
+      '</div>' +
+      '<div class="stat-row">' +
+        '<div class="stat-chip streak"><div class="num">🔥 '+(progress.streak.count||0)+'</div><div class="lbl">Day streak</div></div>' +
+        '<div class="stat-chip learned"><div class="num">'+overallPct+'%</div><div class="lbl">Overall learned</div></div>' +
+      '</div>' +
+      '<div class="section-label">Sa Bawat Kategorya · By Category</div>' +
+      bars +
+      '<div class="section-label">Quiz Stats</div>' +
+      '<div class="stat-row">' +
+        '<div class="stat-chip"><div class="num">'+progress.quiz.attempts+'</div><div class="lbl">Quiz attempts</div></div>' +
+        '<div class="stat-chip"><div class="num">'+progress.quiz.best+'%</div><div class="lbl">Best score</div></div>' +
+      '</div>' +
+      '<button class="reset-btn" data-action="reset-progress">I-reset ang Progress · Reset all progress</button>'
+    );
+  }
+
+  /* ================= RENDER: LIVE TRANSLATE ================= */
+  function renderTranslate(){
+    var meta = directionMeta(state.trDirection);
+    var micSupported = !!SpeechRecognitionCtor;
+
+    var sourceHtml = state.trSource
+      ? '<div class="txt">'+esc(state.trSource)+'</div>'
+      : '<div class="txt placeholder">'+(micSupported ? 'Pindutin ang mic at magsalita…' : 'Type below to translate…')+'</div>';
+
+    var translatedHtml = state.trTranslating
+      ? '<div class="txt placeholder">Isinasalin… translating…</div>'
+      : (state.trTranslated
+          ? '<div class="txt">'+esc(state.trTranslated)+'</div><div class="speak-row"><button class="speak-btn" data-action="replay-translation" aria-label="Play translation">🔊</button></div>'
+          : '<div class="txt placeholder">Translation will appear here</div>');
+
+    var historyHtml = state.trHistory.length ? (
+      '<div class="section-label">Kanina · Recent</div>' +
+      state.trHistory.map(function(h,i){
+        return '<button class="tr-history-item" data-action="replay-history" data-idx="'+i+'" style="width:100%;text-align:left;border:1px solid var(--line);">' +
+          '<div class="txt"><div class="src">'+esc(h.src)+'</div><div class="dst">'+esc(h.dst)+'</div></div>' +
+          '<span class="speak-btn" aria-hidden="true">🔊</span>' +
+        '</button>';
+      }).join('')
+    ) : '';
+
+    return (
+      '<div class="app-header">' +
+        '<div class="app-eyebrow"><span class="dot"></span>ISALIN · LIVE TRANSLATE</div>' +
+        '<h1 class="app-title">Talk &amp; Translate</h1>' +
+        '<p class="app-sub">Speak or type either language — hear it translated instantly.</p>' +
+      '</div>' +
+
+      '<div class="dir-toggle">' +
+        '<button class="dir-btn '+(state.trDirection==='tl2en'?'active':'')+'" data-action="set-tr-dir" data-dir="tl2en">🇵🇭 Tagalog → English</button>' +
+        '<button class="dir-btn '+(state.trDirection==='en2tl'?'active':'')+'" data-action="set-tr-dir" data-dir="en2tl">English → Tagalog 🇵🇭</button>' +
+      '</div>' +
+
+      '<div class="mic-stage">' +
+        '<button class="mic-btn '+(state.trListening?'listening':'')+'" data-action="toggle-mic" aria-label="Start voice input">'+(state.trListening?'⏹️':'🎙️')+'</button>' +
+        '<div class="mic-hint">'+(state.trListening ? 'Nakikinig… listening' : (micSupported ? 'Tap to speak · '+meta.label : 'Voice input unavailable — type below'))+'</div>' +
+      '</div>' +
+
+      '<div class="tr-status">'+esc(state.trStatus)+'</div>' +
+
+      '<div class="tr-panel"><div class="lbl">'+(state.trDirection==='en2tl'?'You said (English)':'Sinabi mo (Tagalog)')+'</div>'+sourceHtml+'</div>' +
+      '<div class="tr-panel"><div class="lbl">'+(state.trDirection==='en2tl'?'Sa Tagalog':'In English')+'</div>'+translatedHtml+'</div>' +
+
+      '<div class="tr-type-row">' +
+        '<input type="text" id="tr-type-input" placeholder="O, i-type na lang dito…" value="'+esc(state.trTyped)+'" />' +
+        '<button data-action="type-translate">Isalin</button>' +
+      '</div>' +
+
+      historyHtml +
+
+      '<p class="tr-note">Powered by a free community translation API — great for quick everyday phrases, but may be imperfect for long or complex sentences.</p>'
+    );
+  }
+
+  /* ================= MASTER RENDER ================= */
+  function render(){
+    var body;
+    if(state.tab==='home') body = renderHome();
+    else if(state.tab==='translate') body = renderTranslate();
+    else if(state.tab==='quiz') body = renderQuiz();
+    else body = renderProgress();
+
+    var tabbar =
+      '<div class="tabbar">' +
+        '<button class="tab-btn '+(state.tab==='home'?'active':'')+'" data-action="tab-home"><span class="ic">🏠</span>Home</button>' +
+        '<button class="tab-btn '+(state.tab==='translate'?'active':'')+'" data-action="tab-translate"><span class="ic">🎙️</span>Isalin</button>' +
+        '<button class="tab-btn '+(state.tab==='quiz'?'active':'')+'" data-action="tab-quiz"><span class="ic">🎯</span>Pagsasanay</button>' +
+        '<button class="tab-btn '+(state.tab==='progress'?'active':'')+'" data-action="tab-progress"><span class="ic">📊</span>Progreso</button>' +
+      '</div>';
+
+    document.getElementById('app').innerHTML = body + tabbar;
+
+    var searchBox = document.getElementById('search-box');
+    if(searchBox){
+      searchBox.focus();
+      var v = searchBox.value;
+      searchBox.setSelectionRange(v.length, v.length);
+    }
+    var trBox = document.getElementById('tr-type-input');
+    if(trBox){
+      trBox.focus();
+      var tv = trBox.value;
+      trBox.setSelectionRange(tv.length, tv.length);
+    }
+  }
+
+  /* ================= EVENTS ================= */
+  document.getElementById('app').addEventListener('click', function(e){
+    var el = e.target.closest('[data-action]');
+    if(!el) return;
+    var action = el.dataset.action;
+
+    if(action==='tab-home'){ state.tab='home'; render(); }
+    else if(action==='tab-translate'){ state.tab='translate'; state.trStatus=''; render(); }
+    else if(action==='tab-quiz'){ state.tab='quiz'; state.quizStage='setup'; render(); }
+    else if(action==='tab-progress'){ state.tab='progress'; render(); }
+    else if(action==='goto-quiz'){ state.tab='quiz'; state.quizStage='setup'; render(); }
+    else if(action==='goto-quiz-setup'){ state.quizStage='setup'; render(); }
+
+    else if(action==='set-tr-dir'){
+      state.trDirection = el.dataset.dir;
+      state.trSource=''; state.trTranslated=''; state.trStatus=''; state.trTyped='';
+      render();
+    }
+    else if(action==='toggle-mic'){
+      if(state.trListening){ stopListening(); } else { startListening(); }
+    }
+    else if(action==='type-translate'){
+      var box = document.getElementById('tr-type-input');
+      var val = box ? box.value.trim() : state.trTyped.trim();
+      if(val){ translateNow(val, state.trDirection); state.trTyped=''; }
+    }
+    else if(action==='replay-translation'){
+      if(state.trTranslated){ speakLang(state.trTranslated, directionMeta(state.trDirection).dstSpeak); }
+    }
+    else if(action==='replay-history'){
+      var hIdx = parseInt(el.dataset.idx,10);
+      var h = state.trHistory[hIdx];
+      if(h){ speakLang(h.dst, directionMeta(h.dir).dstSpeak); }
+    }
+
+    else if(action==='open-cat'){
+      state.homeView='deck'; state.deckCat=el.dataset.cat; state.cardIdx=0; state.flipped=false; render();
+    }
+    else if(action==='back-home'){ state.homeView='grid'; render(); }
+    else if(action==='flip-card'){ state.flipped=!state.flipped; render(); }
+    else if(action==='speak-stop'){ e.stopPropagation(); speak(el.dataset.text); }
+    else if(action==='speak'){ speak(el.dataset.text); }
+
+    else if(action==='mark-learned'){
+      var deck = phrasesOf(state.deckCat);
+      var p = deck[state.cardIdx];
+      progress.learned[p.id] = !progress.learned[p.id];
+      touchStreak(); saveProgress();
+      if(progress.learned[p.id] && state.cardIdx < deck.length-1){
+        state.cardIdx++; state.flipped=false;
+      }
+      render();
+    }
+    else if(action==='mark-review'){
+      var deck2 = phrasesOf(state.deckCat);
+      if(state.cardIdx < deck2.length-1){ state.cardIdx++; state.flipped=false; }
+      render();
+    }
+    else if(action==='prev-card'){ state.cardIdx=Math.max(0,state.cardIdx-1); state.flipped=false; render(); }
+    else if(action==='next-card'){
+      var deck3=phrasesOf(state.deckCat);
+      state.cardIdx=Math.min(deck3.length-1,state.cardIdx+1); state.flipped=false; render();
+    }
+
+    else if(action==='set-quiz-cat'){ state.quizCat=el.dataset.cat; render(); }
+    else if(action==='set-quiz-len'){ state.quizLen=parseInt(el.dataset.len,10); render(); }
+    else if(action==='start-quiz'){
+      state.quizQuestions = buildQuiz(state.quizCat, state.quizLen);
+      state.quizIdx=0; state.quizScore=0; state.quizAnswered=false; state.selectedIdx=null;
+      state.quizStage='running'; render();
+    }
+    else if(action==='quit-quiz'){ state.quizStage='setup'; render(); }
+    else if(action==='answer-quiz'){
+      if(state.quizAnswered) return;
+      var idx = parseInt(el.dataset.idx,10);
+      state.selectedIdx = idx;
+      state.quizAnswered = true;
+      var q = state.quizQuestions[state.quizIdx];
+      if(q.options[idx]===q.correctText){ state.quizScore++; }
+      render();
+    }
+    else if(action==='next-question'){
+      if(state.quizIdx < state.quizQuestions.length-1){
+        state.quizIdx++; state.quizAnswered=false; state.selectedIdx=null; render();
+      } else {
+        var pct = Math.round((state.quizScore/state.quizQuestions.length)*100);
+        progress.quiz.attempts++;
+        progress.quiz.lastScorePct = pct;
+        if(pct > progress.quiz.best) progress.quiz.best = pct;
+        touchStreak(); saveProgress();
+        state.quizStage='result'; render();
+      }
+    }
+    else if(action==='retry-quiz'){
+      state.quizQuestions = buildQuiz(state.quizCat, state.quizLen);
+      state.quizIdx=0; state.quizScore=0; state.quizAnswered=false; state.selectedIdx=null;
+      state.quizStage='running'; render();
+    }
+    else if(action==='reset-progress'){
+      if(window.confirm('I-reset ang lahat ng progress? This cannot be undone.')){
+        progress.learned={}; progress.streak={count:0,last:null}; progress.quiz={attempts:0,best:0,lastScorePct:0};
+        saveProgress(); render();
+      }
+    }
+  });
+
+  document.getElementById('app').addEventListener('input', function(e){
+    if(e.target.id==='search-box'){ state.searchTerm = e.target.value; render(); }
+    else if(e.target.id==='tr-type-input'){ state.trTyped = e.target.value; }
+  });
+
+  document.getElementById('app').addEventListener('keydown', function(e){
+    if(e.target.id==='search-box' && e.key==='Enter'){ e.preventDefault(); }
+    else if(e.target.id==='tr-type-input' && e.key==='Enter'){
+      e.preventDefault();
+      var val = e.target.value.trim();
+      if(val){ translateNow(val, state.trDirection); state.trTyped=''; }
+    }
+  });
+
+  /* ================= SERVICE WORKER (offline install support) ================= */
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('service-worker.js').catch(function(){ /* silent: works fine without it too */ });
+    });
+  }
+
+  /* ================= INIT ================= */
+  function loadTrHistory(cb){
+    if(!hasStorage){ cb(); return; }
+    window.storage.get('tagalog-translate-history-v1', false).then(function(res){
+      if(res && res.value){ try{ state.trHistory = JSON.parse(res.value) || []; }catch(e){} }
+      cb();
+    }).catch(function(){ cb(); });
+  }
+  loadProgress(function(){ loadTrHistory(function(){ render(); }); });
+})();
+</script>
+</body>
+</html>
