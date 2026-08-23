@@ -293,7 +293,7 @@
   .tab-btn{
     flex:1;padding:11px 4px 9px;background:none;border:none;
     display:flex;flex-direction:column;align-items:center;gap:2px;
-    font-size:10.5px;font-weight:700;color:var(--ink-soft);
+    min-height:58px;font-size:10px;line-height:1.15;font-weight:700;color:var(--ink-soft);
   }
   .tab-btn .ic{font-size:19px;}
   .tab-btn.active{color:var(--ink);}
@@ -708,7 +708,7 @@
           '<div class="en">'+esc(p.en)+(p.alt?' <span class="alt-inline">· '+esc(p.alt)+'</span>':'')+'</div></div>' +
           '<button class="speak-btn" data-action="speak" data-text="'+esc(p.tl)+'" aria-label="Play pronunciation">🔊</button>' +
         '</div>';
-      }).join('') : '<div class="empty-note">Walang tugma. Try a different word.</div>') + '</div>';
+      }).join('') : '<div class="empty-note">Walang tugma · No matches. Try a different word.</div>') + '</div>';
     }
 
     var catCards = CATEGORIES.map(function(c){
@@ -721,7 +721,7 @@
         '<div class="name">'+esc(c.name)+'</div>' +
         '<div class="sub">'+esc(c.sub)+'</div>' +
         '<div class="prog-track"><div class="prog-fill" style="width:'+pct+'%"></div></div>' +
-        '<div class="prog-txt">'+done+' / '+total+' kabisado</div>' +
+        '<div class="prog-txt">'+done+' / '+total+' kabisado · learned</div>' +
       '</button>';
     }).join('');
 
@@ -733,21 +733,21 @@
       '</div>' +
 
       '<div class="stat-row">' +
-        '<div class="stat-chip streak"><div class="num">🔥 '+streak+'</div><div class="lbl">Araw na sunod-sunod</div></div>' +
-        '<div class="stat-chip learned"><div class="num">'+learned+'/'+PHRASES.length+'</div><div class="lbl">Kabisadong parirala</div></div>' +
+        '<div class="stat-chip streak"><div class="num">🔥 '+streak+'</div><div class="lbl">Araw na sunod-sunod · Day streak</div></div>' +
+        '<div class="stat-chip learned"><div class="num">'+learned+'/'+PHRASES.length+'</div><div class="lbl">Kabisadong parirala · Learned phrases</div></div>' +
       '</div>' +
 
       '<div class="search-wrap">' +
         '<span class="search-icon">🔎</span>' +
-        '<input class="search-input" id="search-box" type="text" placeholder="Paano sasabihin sa Tagalog…" value="'+esc(state.searchTerm)+'" />' +
+        '<input class="search-input" id="search-box" type="text" placeholder="Maghanap ng parirala · Search phrases…" aria-label="Search Tagalog and English phrases" value="'+esc(state.searchTerm)+'" />' +
       '</div>' +
       searchHtml +
 
       '<div class="section-label">Mga Kategorya · Categories</div>' +
       '<div class="cat-grid">'+catCards+'</div>' +
 
-      '<button class="cta-band" data-action="goto-quiz">' +
-        '<div><div class="t">Simulan ang Pagsasanay</div><div class="s">Test yourself with a quick quiz</div></div>' +
+      '<button class="cta-band" data-action="goto-quiz" aria-label="Start practice quiz">' +
+        '<div><div class="t">Simulan ang Pagsasanay · Start Practice</div><div class="s">Test yourself with a quick quiz</div></div>' +
         '<div class="arrow">→</div>' +
       '</button>'
     );
@@ -764,27 +764,28 @@
 
     return (
       '<div class="back-row">' +
-        '<button class="back-btn" data-action="back-home">‹ Home</button>' +
+        '<button class="back-btn" data-action="back-home">‹ Home · Bumalik</button>' +
         '<div style="text-align:right;"><div class="deck-title">'+esc(cat.name)+'</div>' +
-        '<div class="deck-count">Kard '+(idx+1)+' ng '+deck.length+'</div></div>' +
+        '<div class="deck-count">'+esc(cat.sub)+'</div>' +
+        '<div class="deck-count">Card '+(idx+1)+' of '+deck.length+'</div></div>' +
       '</div>' +
       '<div class="top-progress"><div class="fill" style="width:'+pct+'%;background:var(--'+cat.color+')"></div></div>' +
 
       '<div class="card-stage">' +
         '<div class="signboard '+(state.flipped?'flipped':'')+' '+(isLearned?'is-learned':'')+'" data-action="flip-card" style="--c:var(--'+cat.color+')">' +
-          '<div class="board-learned-badge">✓ KABISADO</div>' +
+          '<div class="board-learned-badge">✓ KABISADO · LEARNED</div>' +
           '<div class="board-face board-front">' +
             '<div class="rivet tl"></div><div class="rivet tr"></div><div class="rivet bl"></div><div class="rivet br"></div>' +
-            '<div class="board-strip"><span>'+esc(cat.name)+'</span></div>' +
+            '<div class="board-strip"><span>'+esc(cat.name)+' · '+esc(cat.sub)+'</span></div>' +
             '<div class="board-body">' +
               '<div class="board-tagalog">'+esc(p.tl)+'</div>' +
-              '<div class="board-hint">i-tap upang baligtarin · tap to flip</div>' +
+              '<div class="board-hint">I-tap upang baligtarin · Tap to flip</div>' +
             '</div>' +
             '<button class="board-speak" data-action="speak-stop" data-text="'+esc(p.tl)+'" aria-label="Play pronunciation">🔊</button>' +
           '</div>' +
           '<div class="board-face board-back">' +
             '<div class="rivet tl"></div><div class="rivet tr"></div><div class="rivet bl"></div><div class="rivet br"></div>' +
-            '<div class="board-strip"><span>Pagbigkas · Meaning</span></div>' +
+            '<div class="board-strip"><span>Pagbigkas · Pronunciation &amp; meaning</span></div>' +
             '<div class="board-body">' +
               '<div class="board-phonetic">'+esc(p.ph)+'</div>' +
               '<div class="board-english">'+esc(p.en)+'</div>' +
@@ -796,13 +797,13 @@
       '</div>' +
 
       '<div class="card-actions">' +
-        '<button class="action-btn" data-action="mark-review">Balik-aralan</button>' +
-        '<button class="action-btn primary" data-action="mark-learned">'+(isLearned?'✓ Nakabisado':'Kabisado ko!')+'</button>' +
+        '<button class="action-btn" data-action="mark-review">Balik-aralan · Review</button>' +
+        '<button class="action-btn primary" data-action="mark-learned">'+(isLearned?'✓ Nakabisado · Learned':'Kabisado ko! · I know it')+'</button>' +
       '</div>' +
 
       '<div class="nav-row">' +
-        '<button class="nav-btn" data-action="prev-card" '+(idx===0?'disabled':'')+'>◀ Prev</button>' +
-        '<button class="nav-btn" data-action="next-card" '+(idx===deck.length-1?'disabled':'')+'>Next ▶</button>' +
+        '<button class="nav-btn" data-action="prev-card" '+(idx===0?'disabled':'')+'>◀ Previous · Nakaraan</button>' +
+        '<button class="nav-btn" data-action="next-card" '+(idx===deck.length-1?'disabled':'')+'>Next · Susunod ▶</button>' +
       '</div>'
     );
   }
@@ -853,7 +854,7 @@
       })).join('');
 
     var lenPills = [5,8,12].map(function(n){
-      return '<button class="choice-pill '+(state.quizLen===n?'active':'')+'" data-action="set-quiz-len" data-len="'+n+'">'+n+' tanong</button>';
+      return '<button class="choice-pill '+(state.quizLen===n?'active':'')+'" data-action="set-quiz-len" data-len="'+n+'">'+n+' tanong · questions</button>';
     }).join('');
 
     return (
@@ -863,9 +864,9 @@
         '<p class="app-sub">Multiple choice — pick a category and length.</p>' +
       '</div>' +
       '<div class="quiz-setup-card">' +
-        '<div class="section-label" style="margin-top:0;">Kategorya</div>' +
+        '<div class="section-label" style="margin-top:0;">Kategorya · Category</div>' +
         '<div class="choice-grid">'+catPills+'</div>' +
-        '<div class="section-label">Haba ng Quiz</div>' +
+        '<div class="section-label">Haba ng Quiz · Quiz length</div>' +
         '<div class="choice-grid">'+lenPills+'</div>' +
         '<button class="start-quiz-btn" data-action="start-quiz">Simulan · Start Quiz</button>' +
       '</div>'
@@ -892,15 +893,15 @@
 
     return (
       '<div class="back-row">' +
-        '<button class="back-btn" data-action="quit-quiz">‹ Tigil</button>' +
-        '<div class="deck-count">Tanong '+(i+1)+' / '+qs.length+'</div>' +
+        '<button class="back-btn" data-action="quit-quiz">‹ Tigil · Quit</button>' +
+        '<div class="deck-count">Tanong · Question '+(i+1)+' / '+qs.length+'</div>' +
       '</div>' +
       '<div class="q-progress">'+segs+'</div>' +
       '<div class="q-card">' +
-        '<div class="q-eyebrow">'+(q.dir==='tl2en'?'Ano ang ibig sabihin?':'Paano sasabihin sa Tagalog?')+'</div>' +
+        '<div class="q-eyebrow">'+(q.dir==='tl2en'?'Ano ang ibig sabihin? · What does it mean?':'Paano sasabihin sa Tagalog? · How do you say it in Tagalog?')+'</div>' +
         '<div class="q-prompt">'+esc(q.prompt)+'</div>' +
         '<div class="q-options">'+optsHtml+'</div>' +
-        (state.quizAnswered ? '<button class="q-next-btn" data-action="next-question">'+(i===qs.length-1?'Tingnan ang Score':'Susunod ▸')+'</button>' : '') +
+        (state.quizAnswered ? '<button class="q-next-btn" data-action="next-question">'+(i===qs.length-1?'Tingnan ang Score · See score':'Susunod · Next ▸')+'</button>' : '') +
       '</div>'
     );
   }
@@ -908,10 +909,10 @@
   function renderQuizResult(){
     var pct = Math.round((state.quizScore/state.quizQuestions.length)*100);
     var msg;
-    if(pct>=90) msg='Ang galing! Native-level ang bilis mo.';
-    else if(pct>=70) msg='Magaling! Kaunti na lang, sige pa!';
-    else if(pct>=50) msg='Maganda ang simula — ulitin ang mga flashcard.';
-    else msg='Ayos lang! Balikan ang mga kard bago mag-quiz ulit.';
+    if(pct>=90) msg='Ang galing! · Excellent! Native-level ang bilis mo · You are very quick.';
+    else if(pct>=70) msg='Magaling! · Well done! Kaunti na lang, sige pa · Almost there, keep going!';
+    else if(pct>=50) msg='Maganda ang simula · Good start! Ulitin ang mga flashcard · Review the flashcards.';
+    else msg='Ayos lang! · No worries! Balikan ang mga kard · Review the cards before trying again.';
 
     return (
       '<div class="app-header">' +
@@ -920,10 +921,10 @@
       '<div class="result-card">' +
         '<div class="deck-count">Score</div>' +
         '<div class="result-score">'+state.quizScore+'/'+state.quizQuestions.length+'</div>' +
-        '<div class="result-msg">'+msg+' Best so far: '+progress.quiz.best+'%.</div>' +
+        '<div class="result-msg">'+msg+' Best so far · Pinakamataas: '+progress.quiz.best+'%.</div>' +
         '<div class="result-actions">' +
-          '<button class="nav-btn" data-action="goto-quiz-setup">Ibang Setup</button>' +
-          '<button class="action-btn primary" data-action="retry-quiz">Ulitin</button>' +
+          '<button class="nav-btn" data-action="goto-quiz-setup">Ibang Setup · New setup</button>' +
+          '<button class="action-btn primary" data-action="retry-quiz">Ulitin · Try again</button>' +
         '</div>' +
       '</div>'
     );
@@ -949,12 +950,12 @@
         '<h1 class="app-title">Your Progress</h1>' +
       '</div>' +
       '<div class="stat-row">' +
-        '<div class="stat-chip streak"><div class="num">🔥 '+(progress.streak.count||0)+'</div><div class="lbl">Day streak</div></div>' +
-        '<div class="stat-chip learned"><div class="num">'+overallPct+'%</div><div class="lbl">Overall learned</div></div>' +
+        '<div class="stat-chip streak"><div class="num">🔥 '+(progress.streak.count||0)+'</div><div class="lbl">Araw na sunod-sunod · Day streak</div></div>' +
+        '<div class="stat-chip learned"><div class="num">'+overallPct+'%</div><div class="lbl">Natutuhan · Overall learned</div></div>' +
       '</div>' +
       '<div class="section-label">Sa Bawat Kategorya · By Category</div>' +
       bars +
-      '<div class="section-label">Quiz Stats</div>' +
+      '<div class="section-label">Quiz Stats · Mga istatistika</div>' +
       '<div class="stat-row">' +
         '<div class="stat-chip"><div class="num">'+progress.quiz.attempts+'</div><div class="lbl">Quiz attempts</div></div>' +
         '<div class="stat-chip"><div class="num">'+progress.quiz.best+'%</div><div class="lbl">Best score</div></div>' +
@@ -1007,12 +1008,12 @@
 
       '<div class="tr-status">'+esc(state.trStatus)+'</div>' +
 
-      '<div class="tr-panel"><div class="lbl">'+(state.trDirection==='en2tl'?'You said (English)':'Sinabi mo (Tagalog)')+'</div>'+sourceHtml+'</div>' +
-      '<div class="tr-panel"><div class="lbl">'+(state.trDirection==='en2tl'?'Sa Tagalog':'In English')+'</div>'+translatedHtml+'</div>' +
+      '<div class="tr-panel"><div class="lbl">'+(state.trDirection==='en2tl'?'You said · Sinabi mo (English)':'Sinabi mo · You said (Tagalog)')+'</div>'+sourceHtml+'</div>' +
+      '<div class="tr-panel"><div class="lbl">'+(state.trDirection==='en2tl'?'Sa Tagalog · In Tagalog':'In English · Sa Ingles')+'</div>'+translatedHtml+'</div>' +
 
       '<div class="tr-type-row">' +
-        '<input type="text" id="tr-type-input" placeholder="O, i-type na lang dito…" value="'+esc(state.trTyped)+'" />' +
-        '<button data-action="type-translate">Isalin</button>' +
+        '<input type="text" id="tr-type-input" placeholder="O, i-type na lang dito · Or type here…" aria-label="Type text to translate" value="'+esc(state.trTyped)+'" />' +
+        '<button data-action="type-translate">Isalin · Translate</button>' +
       '</div>' +
 
       historyHtml +
@@ -1032,9 +1033,9 @@
     var tabbar =
       '<div class="tabbar">' +
         '<button class="tab-btn '+(state.tab==='home'?'active':'')+'" data-action="tab-home"><span class="ic">🏠</span>Home</button>' +
-        '<button class="tab-btn '+(state.tab==='translate'?'active':'')+'" data-action="tab-translate"><span class="ic">🎙️</span>Isalin</button>' +
-        '<button class="tab-btn '+(state.tab==='quiz'?'active':'')+'" data-action="tab-quiz"><span class="ic">🎯</span>Pagsasanay</button>' +
-        '<button class="tab-btn '+(state.tab==='progress'?'active':'')+'" data-action="tab-progress"><span class="ic">📊</span>Progreso</button>' +
+        '<button class="tab-btn '+(state.tab==='translate'?'active':'')+'" data-action="tab-translate"><span class="ic">🎙️</span>Isalin · Translate</button>' +
+        '<button class="tab-btn '+(state.tab==='quiz'?'active':'')+'" data-action="tab-quiz"><span class="ic">🎯</span>Pagsasanay · Practice</button>' +
+        '<button class="tab-btn '+(state.tab==='progress'?'active':'')+'" data-action="tab-progress"><span class="ic">📊</span>Progreso · Progress</button>' +
       '</div>';
 
     document.getElementById('app').innerHTML = body + tabbar;
@@ -1152,7 +1153,7 @@
       state.quizStage='running'; render();
     }
     else if(action==='reset-progress'){
-      if(window.confirm('I-reset ang lahat ng progress? This cannot be undone.')){
+      if(window.confirm('I-reset ang lahat ng progress? Reset all progress? This cannot be undone.')){
         progress.learned={}; progress.streak={count:0,last:null}; progress.quiz={attempts:0,best:0,lastScorePct:0};
         saveProgress(); render();
       }
