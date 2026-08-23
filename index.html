@@ -1177,7 +1177,7 @@
   /* ================= SERVICE WORKER (offline install support) ================= */
   if('serviceWorker' in navigator){
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('service-worker.js').catch(function(){ /* silent: works fine without it too */ });
+      navigator.serviceWorker.register('service-worker.js', {updateViaCache:'none'}).catch(function(){ /* silent: works fine without it too */ });
     });
   }
 

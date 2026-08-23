@@ -1,5 +1,5 @@
 // Tagalog Para sa Araw-araw — offline cache
-var CACHE_NAME = 'tagalog-araw-araw-v1';
+var CACHE_NAME = 'tagalog-araw-araw-v2';
 var CORE_ASSETS = [
   './',
   './index.html',
