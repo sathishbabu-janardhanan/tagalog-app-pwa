@@ -79,6 +79,13 @@
     letter-spacing:-0.01em;
   }
   .app-sub{color:var(--ink-soft);font-size:14.5px;margin:0;}
+  .app-tools{display:flex;gap:8px;margin-top:12px;}
+  .app-tool{
+    border:1.5px solid var(--ink);border-radius:10px;padding:8px 10px;
+    background:var(--paper-2);color:var(--ink);font-size:11.5px;font-weight:700;
+  }
+  .app-tool.primary{background:var(--yellow);}
+  .app-tool:active{transform:translateY(1px);}
 
   /* ---- stat chips ---- */
   .stat-row{display:flex;gap:10px;margin:16px 0 18px;}
@@ -474,6 +481,23 @@
   /* ================= STATE / STORAGE ================= */
   var STORAGE_KEY = 'tagalog-daily-progress-v1';
   var hasStorage = !!(window.storage && window.storage.get && window.storage.set);
+  var deferredInstallPrompt = null;
+  var serviceWorkerRegistration = null;
+  var isAppleDevice = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function isStandalone(){
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  function renderAppTools(){
+    var installLabel = deferredInstallPrompt ? 'Install app · I-install' :
+      (isAppleDevice && !isStandalone() ? 'Add to Home Screen · Idagdag' : 'Install / update · I-install / update');
+    return '<div class="app-tools">' +
+      (!isStandalone() ? '<button class="app-tool primary" data-action="install-app">⬇ '+installLabel+'</button>' : '') +
+      '<button class="app-tool" data-action="update-app">↻ Update app · I-update</button>' +
+    '</div>';
+  }
 
   var progress = {
     learned: {},          // id -> true
@@ -730,6 +754,7 @@
         '<div class="app-eyebrow"><span class="dot"></span>PARA SA ARAW-ARAW</div>' +
         '<h1 class="app-title">Tagalog Para sa<br>Araw-araw</h1>' +
         '<p class="app-sub">Practical Tagalog for daily communication — work, commute, market, and more.</p>' +
+        renderAppTools() +
       '</div>' +
 
       '<div class="stat-row">' +
@@ -862,6 +887,7 @@
         '<div class="app-eyebrow"><span class="dot"></span>PAGSASANAY</div>' +
         '<h1 class="app-title">Practice Quiz</h1>' +
         '<p class="app-sub">Multiple choice — pick a category and length.</p>' +
+        renderAppTools() +
       '</div>' +
       '<div class="quiz-setup-card">' +
         '<div class="section-label" style="margin-top:0;">Kategorya · Category</div>' +
@@ -917,6 +943,7 @@
     return (
       '<div class="app-header">' +
         '<div class="app-eyebrow"><span class="dot"></span>RESULTA</div>' +
+        renderAppTools() +
       '</div>' +
       '<div class="result-card">' +
         '<div class="deck-count">Score</div>' +
@@ -948,6 +975,7 @@
       '<div class="app-header">' +
         '<div class="app-eyebrow"><span class="dot"></span>PROGRESO</div>' +
         '<h1 class="app-title">Your Progress</h1>' +
+        renderAppTools() +
       '</div>' +
       '<div class="stat-row">' +
         '<div class="stat-chip streak"><div class="num">🔥 '+(progress.streak.count||0)+'</div><div class="lbl">Araw na sunod-sunod · Day streak</div></div>' +
@@ -994,6 +1022,7 @@
         '<div class="app-eyebrow"><span class="dot"></span>ISALIN · LIVE TRANSLATE</div>' +
         '<h1 class="app-title">Talk &amp; Translate</h1>' +
         '<p class="app-sub">Speak or type either language — hear it translated instantly.</p>' +
+        renderAppTools() +
       '</div>' +
 
       '<div class="dir-toggle">' +
@@ -1066,6 +1095,26 @@
     else if(action==='tab-progress'){ state.tab='progress'; render(); }
     else if(action==='goto-quiz'){ state.tab='quiz'; state.quizStage='setup'; render(); }
     else if(action==='goto-quiz-setup'){ state.quizStage='setup'; render(); }
+    else if(action==='install-app'){
+      if(deferredInstallPrompt){
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function(){ deferredInstallPrompt=null; render(); });
+      } else if(isAppleDevice){
+        window.alert('To install: tap Share, then choose Add to Home Screen. · Para i-install: i-tap ang Share, pagkatapos Add to Home Screen.');
+      } else {
+        window.alert('Use your browser menu and choose Install app or Add to Home screen. · Gamitin ang browser menu at piliin ang Install app o Add to Home screen.');
+      }
+    }
+    else if(action==='update-app'){
+      if(!serviceWorkerRegistration){ window.location.reload(); return; }
+      serviceWorkerRegistration.update().then(function(){
+        if(serviceWorkerRegistration.waiting){
+          serviceWorkerRegistration.waiting.postMessage({type:'SKIP_WAITING'});
+        } else {
+          window.location.reload();
+        }
+      }).catch(function(){ window.location.reload(); });
+    }
 
     else if(action==='set-tr-dir'){
       state.trDirection = el.dataset.dir;
@@ -1175,9 +1224,20 @@
   });
 
   /* ================= SERVICE WORKER (offline install support) ================= */
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    render();
+  });
+  window.addEventListener('appinstalled', function(){
+    deferredInstallPrompt = null;
+    render();
+  });
   if('serviceWorker' in navigator){
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('service-worker.js', {updateViaCache:'none'}).catch(function(){ /* silent: works fine without it too */ });
+      navigator.serviceWorker.register('service-worker.js', {updateViaCache:'none'}).then(function(reg){
+        serviceWorkerRegistration = reg;
+      }).catch(function(){ /* silent: works fine without it too */ });
     });
   }
 
