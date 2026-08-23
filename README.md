@@ -21,12 +21,20 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000> in a browser.
 
-## Deploy with GitHub Pages
+## Deploy with Netlify
 
-1. Open the repository's **Settings > Pages** on GitHub.
-2. Select **Deploy from a branch**.
-3. Choose the `main` branch and the `/ (root)` folder.
-4. Save and open the published Pages URL.
+The repository includes `netlify.toml` for a no-build static deployment from the repository root.
+
+1. In Netlify, choose **Add new site > Import an existing project**.
+2. Select the GitHub repository `sathishbabu-janardhanan/tagalog-app-pwa`.
+3. Keep the detected settings: no build command and `.` as the publish directory.
+4. Set the production branch to `main` and deploy.
+
+After the repository is linked, pushes to `main` trigger a new Netlify deploy automatically. Pull requests can be configured to create deploy previews.
+
+## Continuous integration
+
+GitHub Actions runs `.github/workflows/ci.yml` on every push to `main` and every pull request targeting `main`. It validates the manifest, required PWA assets, and the HTML references to the manifest and service worker.
 
 The site must be served over HTTPS for installation, service-worker caching, microphone access, and speech features to work reliably.
 
