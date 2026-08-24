@@ -1149,18 +1149,6 @@
 
     document.getElementById('app').innerHTML = body + tabbar;
 
-    var searchBox = document.getElementById('search-box');
-    if(searchBox){
-      searchBox.focus();
-      var v = searchBox.value;
-      searchBox.setSelectionRange(v.length, v.length);
-    }
-    var trBox = document.getElementById('tr-type-input');
-    if(trBox){
-      trBox.focus();
-      var tv = trBox.value;
-      trBox.setSelectionRange(tv.length, tv.length);
-    }
   }
 
   /* ================= EVENTS ================= */
@@ -1169,7 +1157,7 @@
     if(!el) return;
     var action = el.dataset.action;
 
-    if(action==='tab-home'){ state.tab='home'; render(); }
+    if(action==='tab-home'){ state.tab='home'; state.homeView='grid'; state.deckCat=null; render(); }
     else if(action==='tab-translate'){ state.tab='translate'; state.trStatus=''; render(); }
     else if(action==='tab-quiz'){ state.tab='quiz'; state.quizStage='setup'; render(); }
     else if(action==='tab-progress'){ state.tab='progress'; render(); }
