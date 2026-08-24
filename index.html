@@ -46,6 +46,11 @@
     min-height:100vh;
     -webkit-font-smoothing:antialiased;
   }
+  body.theme-dark{
+    --paper:#182321;--paper-2:#24332f;--ink:#F5F1E7;--ink-soft:#B8C7BC;
+    --line:rgba(245,241,231,0.18);--shadow:0 10px 26px rgba(0,0,0,0.26);
+    background:radial-gradient(circle at 8% 4%, rgba(245,183,0,0.12), transparent 40%),#182321;
+  }
   button{font-family:inherit;cursor:pointer;}
   input{font-family:inherit;}
   :focus-visible{outline:3px solid var(--teal);outline-offset:2px;}
@@ -108,6 +113,18 @@
   .stat-chip .lbl{font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
   .stat-chip.streak .num{color:var(--red);}
   .stat-chip.learned .num{color:var(--teal);}
+  .daily-card{border:2px solid var(--ink);border-radius:14px;background:var(--yellow);padding:14px;margin:0 0 20px;box-shadow:var(--shadow);}
+  .daily-card .kicker{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;}
+  .daily-card .phrase{font-family:var(--font-display);font-weight:800;font-size:22px;margin:6px 0 2px;}
+  .daily-card .meaning{font-size:13px;font-weight:600;}
+  .daily-card .goal{font-size:11.5px;margin-top:10px;font-weight:700;}
+  .daily-card .goal-track{height:6px;background:rgba(32,41,31,.18);border-radius:4px;margin-top:5px;overflow:hidden;}
+  .daily-card .goal-fill{height:100%;background:var(--teal);border-radius:4px;}
+  .favorites-section{margin:20px 0;}
+  .favorite-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);}
+  .favorite-row .txt{flex:1;min-width:0;}
+  .favorite-row .tl{font-weight:700;font-size:14px;}
+  .favorite-row .en{font-size:12px;color:var(--ink-soft);}
 
   /* ---- search ---- */
   .search-wrap{position:relative;margin-bottom:20px;}
@@ -165,6 +182,9 @@
   .cat-card .prog-track{height:6px;border-radius:4px;background:rgba(32,41,31,0.09);overflow:hidden;}
   .cat-card .prog-fill{height:100%;background:var(--c);border-radius:4px;}
   .cat-card .prog-txt{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-soft);margin-top:5px;}
+  .cat-card.emergency{background:#FFF0EC;border-color:var(--red);}
+  body.theme-dark .cat-card.emergency{background:#3B2925;}
+  .cat-card.emergency .name{color:var(--red);}
 
   /* ---- CTA band ---- */
   .cta-band{
@@ -322,6 +342,12 @@
   .tab-btn.active .ic{filter:drop-shadow(0 2px 0 var(--yellow));}
 
   .empty-note{font-size:13px;color:var(--ink-soft);text-align:center;padding:30px 10px;}
+  .onboarding-backdrop{position:fixed;inset:0;background:rgba(32,41,31,.58);z-index:10;display:flex;align-items:flex-end;justify-content:center;padding:16px;}
+  .onboarding-card{max-width:488px;width:100%;background:var(--paper-2);color:var(--ink);border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.28);}
+  .onboarding-card h2{font-family:var(--font-display);font-size:25px;line-height:1.1;margin:0 0 8px;}
+  .onboarding-card p{font-size:13.5px;line-height:1.5;color:var(--ink-soft);margin:7px 0;}
+  .onboarding-card .onboarding-actions{display:flex;gap:8px;margin-top:16px;}
+  .onboarding-card .onboarding-actions button{flex:1;border:2px solid var(--ink);border-radius:10px;padding:11px 8px;font-weight:700;background:var(--yellow);color:var(--ink);}
 
   /* ---- translate view ---- */
   .dir-toggle{display:flex;gap:8px;margin-bottom:20px;}
@@ -507,6 +533,8 @@
   var deferredInstallPrompt = null;
   var serviceWorkerRegistration = null;
   var updateAvailable = false;
+  var onboardingVisible = !localStorageAvailable || localStorage.getItem('tagalog-onboarding-v1') !== 'seen';
+  var onboardingVisible = !localStorageAvailable || localStorage.getItem('tagalog-onboarding-v1') !== 'seen';
   var isAppleDevice = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -538,6 +566,7 @@
       '<details class="settings-panel"><summary>⚙ Settings · Mga setting</summary>' +
         '<div class="settings-grid">' +
           '<label>Speech speed · Bilis<select id="speech-rate"><option value="0.75" '+(state.settings.speechRate===0.75?'selected':'')+'>Slow · Mabagal</option><option value="0.9" '+(state.settings.speechRate===0.9?'selected':'')+'>Normal</option><option value="1.05" '+(state.settings.speechRate===1.05?'selected':'')+'>Fast · Mabilis</option></select></label>' +
+          '<label>Theme · Tema<select id="theme-choice"><option value="light" '+(state.settings.theme==='light'?'selected':'')+'>Light · Maliwanag</option><option value="dark" '+(state.settings.theme==='dark'?'selected':'')+'>Dark · Madilim</option></select></label>' +
           '<label class="settings-check"><input type="checkbox" id="auto-speak" '+(state.settings.autoSpeak?'checked':'')+'> Auto-play cards · Awtomatikong bigkas</label>' +
         '</div>' +
       '</details>' +
@@ -547,6 +576,7 @@
   var progress = {
     learned: {},          // id -> true
     favorites: {},        // id -> true
+    daily: {date:null,count:0},
     streak: {count:0, last:null},
     quiz: {attempts:0, best:0, lastScorePct:0}
   };
@@ -569,6 +599,7 @@
           var parsed = JSON.parse(value);
           progress.learned = parsed.learned || {};
           progress.favorites = parsed.favorites || {};
+          progress.daily = parsed.daily || {date:null,count:0};
           progress.streak = parsed.streak || {count:0,last:null};
           progress.quiz = parsed.quiz || {attempts:0,best:0,lastScorePct:0};
         }catch(e){ /* keep defaults */ }
@@ -596,6 +627,18 @@
   }
   function totalFavorites(){
     var n=0; PHRASES.forEach(function(p){ if(progress.favorites[p.id]) n++; }); return n;
+  }
+  function phraseOfDay(){
+    var dayNumber = Math.floor(new Date().getTime() / 86400000);
+    return PHRASES[dayNumber % PHRASES.length];
+  }
+  function dailyCount(){
+    return progress.daily.date === todayStr() ? progress.daily.count : 0;
+  }
+  function recordDailyPractice(){
+    var today = todayStr();
+    if(progress.daily.date !== today) progress.daily = {date:today,count:0};
+    progress.daily.count = Math.min(5, progress.daily.count + 1);
   }
 
   /* ================= SPEECH ================= */
@@ -756,7 +799,7 @@
     quizScore:0,
     quizAnswered:false,
     searchTerm:'',
-    settings:{speechRate:0.9, autoSpeak:false},
+    settings:{speechRate:0.9, autoSpeak:false, theme:'light'},
     trDirection:'en2tl',
     trListening:false,
     trTranslating:false,
@@ -778,6 +821,8 @@
 
     var streak = progress.streak.count || 0;
     var learned = totalLearned();
+    var daily = phraseOfDay();
+    var goalCount = dailyCount();
 
     var searchHtml = '';
     if(state.searchTerm.trim().length){
@@ -805,7 +850,7 @@
       var total = phrasesOf(c.id).length;
       var done = learnedCountOf(c.id);
       var pct = total? Math.round(done/total*100):0;
-      return '<button class="cat-card" style="--c:var(--'+c.color+')" data-action="open-cat" data-cat="'+c.id+'">' +
+      return '<button class="cat-card '+(c.id==='sos'?'emergency':'')+'" style="--c:var(--'+c.color+')" data-action="open-cat" data-cat="'+c.id+'">' +
         '<div class="bar"></div>' +
         '<span class="icon">'+c.icon+'</span>' +
         '<div class="name">'+esc(c.name)+'</div>' +
@@ -828,11 +873,21 @@
         '<div class="stat-chip learned"><div class="num">'+learned+'/'+PHRASES.length+'</div><div class="lbl">Kabisadong parirala · Learned phrases</div></div>' +
       '</div>' +
 
+      '<div class="daily-card">' +
+        '<div class="kicker">Phrase of the day · Parirala ngayon</div>' +
+        '<div class="phrase">'+esc(daily.tl)+'</div>' +
+        '<div class="meaning">'+esc(daily.en)+'</div>' +
+        '<div class="goal">Daily goal · Layunin ngayon: '+goalCount+'/5 phrases practiced</div>' +
+        '<div class="goal-track"><div class="goal-fill" style="width:'+(goalCount*20)+'%"></div></div>' +
+      '</div>' +
+
       '<div class="search-wrap">' +
         '<span class="search-icon">🔎</span>' +
         '<input class="search-input" id="search-box" type="text" placeholder="Maghanap ng parirala · Search phrases…" aria-label="Search Tagalog and English phrases" value="'+esc(state.searchTerm)+'" />' +
       '</div>' +
       searchHtml +
+
+      (totalFavorites() ? '<div class="favorites-section"><div class="section-label">Favorites · Mga paborito</div>'+PHRASES.filter(function(p){return progress.favorites[p.id];}).slice(0,3).map(function(p){ return '<div class="favorite-row"><div class="txt"><div class="tl">'+esc(p.tl)+'</div><div class="en">'+esc(p.en)+'</div></div><button class="speak-btn" data-action="speak" data-text="'+esc(p.tl)+'" aria-label="Play favorite pronunciation">🔊</button></div>'; }).join('')+'</div>' : '') +
 
       '<div class="filter-row" aria-label="Phrase filters">' +
         '<button class="filter-btn '+(state.homeFilter==='all'?'active':'')+'" data-action="set-home-filter" data-filter="all">All · Lahat</button>' +
@@ -1133,6 +1188,7 @@
 
   /* ================= MASTER RENDER ================= */
   function render(){
+    document.body.className = state.settings.theme === 'dark' ? 'theme-dark' : '';
     var body;
     if(state.tab==='home') body = renderHome();
     else if(state.tab==='translate') body = renderTranslate();
@@ -1147,7 +1203,13 @@
         '<button class="tab-btn '+(state.tab==='progress'?'active':'')+'" data-action="tab-progress"><span class="ic">📊</span>Progreso · Progress</button>' +
       '</div>';
 
-    document.getElementById('app').innerHTML = body + tabbar;
+    var onboardingHtml = onboardingVisible ? '<div class="onboarding-backdrop"><section class="onboarding-card" role="dialog" aria-labelledby="welcome-title">' +
+      '<h2 id="welcome-title">Mabuhay! · Welcome!</h2>' +
+      '<p>Learn useful Tagalog for real daily conversations. · Matuto ng kapaki-pakinabang na Tagalog para sa pang-araw-araw na usapan.</p>' +
+      '<p>Practice with flashcards, test yourself, and translate by voice or text. · Gumamit ng flashcards, mag-quiz, at magsalin gamit ang boses o text.</p>' +
+      '<div class="onboarding-actions"><button data-action="dismiss-onboarding">Start learning · Magsimula</button></div>' +
+    '</section></div>' : '';
+    document.getElementById('app').innerHTML = body + tabbar + onboardingHtml;
 
   }
 
@@ -1156,6 +1218,13 @@
     var el = e.target.closest('[data-action]');
     if(!el) return;
     var action = el.dataset.action;
+
+    if(action==='dismiss-onboarding'){
+      onboardingVisible = false;
+      if(localStorageAvailable) localStorage.setItem('tagalog-onboarding-v1','seen');
+      render();
+      return;
+    }
 
     if(action==='tab-home'){ state.tab='home'; state.homeView='grid'; state.deckCat=null; render(); }
     else if(action==='tab-translate'){ state.tab='translate'; state.trStatus=''; render(); }
@@ -1192,6 +1261,9 @@
         }
       }).catch(function(){ window.location.reload(); });
     }
+    else if(action==='retry-translation'){
+      if(state.trLastText) translateNow(state.trLastText, state.trDirection);
+    }
 
     else if(action==='set-tr-dir'){
       state.trDirection = el.dataset.dir;
@@ -1227,10 +1299,13 @@
       var deck = phrasesOf(state.deckCat);
       var p = deck[state.cardIdx];
       progress.learned[p.id] = !progress.learned[p.id];
-      touchStreak(); saveProgress();
+      touchStreak();
       if(progress.learned[p.id] && state.cardIdx < deck.length-1){
+        recordDailyPractice();
         state.cardIdx++; state.flipped=false;
       }
+      if(progress.learned[p.id] && state.cardIdx===deck.length-1) recordDailyPractice();
+      saveProgress();
       render(); speakCurrentCard();
     }
     else if(action==='mark-review'){
@@ -1280,7 +1355,7 @@
     }
     else if(action==='reset-progress'){
       if(window.confirm('I-reset ang lahat ng progress? Reset all progress? This cannot be undone.')){
-        progress.learned={}; progress.streak={count:0,last:null}; progress.quiz={attempts:0,best:0,lastScorePct:0};
+        progress.learned={}; progress.favorites={}; progress.daily={date:null,count:0}; progress.streak={count:0,last:null}; progress.quiz={attempts:0,best:0,lastScorePct:0};
         saveProgress(); render();
       }
     }
@@ -1296,6 +1371,11 @@
     else if(e.target.id==='auto-speak'){
       state.settings.autoSpeak = e.target.checked;
       saveStored('tagalog-settings-v1', JSON.stringify(state.settings));
+    }
+    else if(e.target.id==='theme-choice'){
+      state.settings.theme = e.target.value;
+      saveStored('tagalog-settings-v1', JSON.stringify(state.settings));
+      render();
     }
   });
 
@@ -1340,10 +1420,6 @@
       }).catch(function(){ /* silent: works fine without it too */ });
     });
   }
-    else if(action==='retry-translation'){
-      if(state.trLastText) translateNow(state.trLastText, state.trDirection);
-    }
-
   /* ================= INIT ================= */
   function loadTrHistory(cb){
     if(!hasStorage){ cb(); return; }
