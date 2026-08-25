@@ -644,6 +644,7 @@
   /* ================= SPEECH ================= */
   var filVoice = null;
   var enVoice = null;
+  var speechSequence = 0;
   function pickVoice(){
     if(!window.speechSynthesis) return;
     var voices = speechSynthesis.getVoices();
@@ -664,16 +665,17 @@
   function speakLang(text, langCode){
     if(!window.speechSynthesis) return;
     try{
+      speechSequence += 1;
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
       if(langCode==='tl'){
         u.lang = filVoice ? filVoice.lang : 'fil-PH';
         if(filVoice) u.voice = filVoice;
-        u.rate = state.settings.speechRate;
+        u.rate = Math.max(0.55, Math.min(1, state.settings.speechRate));
       } else {
         u.lang = enVoice ? enVoice.lang : 'en-US';
         if(enVoice) u.voice = enVoice;
-        u.rate = Math.min(1.15, state.settings.speechRate + 0.05);
+        u.rate = Math.max(0.55, Math.min(1.05, state.settings.speechRate + 0.05));
       }
       speechSynthesis.speak(u);
     }catch(e){ /* silent */ }
@@ -682,6 +684,8 @@
   /* ================= LIVE TRANSLATE (speech + MyMemory API) ================= */
   var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   var recognizer = null;
+  var translationSequence = 0;
+  var triedTagalogAlias = false;
 
   function directionMeta(dir){
     // dir: 'en2tl' or 'tl2en'
@@ -697,6 +701,7 @@
       return;
     }
     var meta = directionMeta(state.trDirection);
+    triedTagalogAlias = false;
     try{
       recognizer = new SpeechRecognitionCtor();
       recognizer.lang = meta.srcLang;
@@ -716,7 +721,18 @@
       recognizer.onerror = function(ev){
         state.trListening=false;
         if(ev.error==='not-allowed' || ev.error==='service-not-allowed'){
-          state.trStatus = 'Microphone access was blocked — allow it in your browser settings.';
+          state.trStatus = 'Microphone access was blocked — allow it in browser settings, then try again. · Hindi pinayagan ang mikropono.';
+        } else if(ev.error==='language-not-supported'){
+          if(state.trDirection==='tl2en' && !triedTagalogAlias){
+            triedTagalogAlias = true;
+            state.trStatus = 'Trying Tagalog voice mode… · Sinusubukan ang Tagalog voice mode…';
+            try{
+              recognizer.lang = 'tl-PH';
+              recognizer.start();
+              return;
+            }catch(e){}
+          }
+          state.trStatus = 'Tagalog voice recognition is unavailable in this browser — use Chrome or type below. · Hindi suportado ang pagkilala ng boses sa Tagalog.';
         } else if(ev.error==='no-speech'){
           state.trStatus = "Didn't catch that — try again.";
         } else {
@@ -736,12 +752,16 @@
   function stopListening(){
     if(recognizer){ try{ recognizer.stop(); }catch(e){} }
     state.trListening=false;
+    speechSequence += 1;
     render();
   }
 
   function translateNow(text, dir){
     if(!text || !text.trim()) return;
     var meta = directionMeta(dir);
+    var requestSequence = ++translationSequence;
+    speechSequence += 1;
+    if(window.speechSynthesis) speechSynthesis.cancel();
     state.trLastText = text.trim();
     state.trTranslating = true;
     state.trStatus = '';
@@ -756,6 +776,7 @@
     }, 12000);
     fetch(url, controller ? {signal:controller.signal} : {}).then(function(r){ return r.json(); }).then(function(data){
       window.clearTimeout(timeoutId);
+      if(requestSequence !== translationSequence) return;
       state.trTranslating = false;
       var out = data && data.responseData && data.responseData.translatedText;
       if(!out){ state.trStatus = 'Could not translate that — please try again.'; render(); return; }
@@ -772,6 +793,7 @@
       render();
     }).catch(function(){
       window.clearTimeout(timeoutId);
+      if(requestSequence !== translationSequence) return;
       state.trTranslating = false;
       state.trStatus = timedOut ? 'Translation timed out — tap retry and try again.' : 'Network error — check your connection and try again.';
       render();
@@ -799,7 +821,7 @@
     quizScore:0,
     quizAnswered:false,
     searchTerm:'',
-    settings:{speechRate:0.9, autoSpeak:false, theme:'light'},
+    settings:{speechRate:0.75, autoSpeak:false, theme:'light'},
     trDirection:'en2tl',
     trListening:false,
     trTranslating:false,
@@ -1170,7 +1192,7 @@
         '<div class="mic-hint">'+(state.trListening ? 'Nakikinig… listening' : (micSupported ? 'Tap to speak · '+meta.label : 'Voice input unavailable — type below'))+'</div>' +
       '</div>' +
 
-      '<div class="tr-status">'+(state.trStatus ? esc(state.trStatus)+' <button class="retry-btn" data-action="retry-translation">Retry · Subukan muli</button>' : '')+'</div>' +
+      '<div class="tr-status" aria-live="polite">'+(state.trStatus ? esc(state.trStatus)+(state.trLastText ? ' <button class="retry-btn" data-action="retry-translation">Retry · Subukan muli</button>' : '') : '')+'</div>' +
 
       '<div class="tr-panel"><div class="lbl">'+(state.trDirection==='en2tl'?'You said · Sinabi mo (English)':'Sinabi mo · You said (Tagalog)')+'</div>'+sourceHtml+'</div>' +
       '<div class="tr-panel"><div class="lbl">'+(state.trDirection==='en2tl'?'Sa Tagalog · In Tagalog':'In English · Sa Ingles')+'</div>'+translatedHtml+'</div>' +
